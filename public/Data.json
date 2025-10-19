@@ -31,7 +31,9 @@
       "questionType": "text", 
       "questionContent": "Three pirates bury their treasure on an island. They have a map, but the location is encrypted with a strange cipher. The map reads: 'GSV XLIVZHHV KIRNV GRNV'. To find the treasure, you must decipher the message. The key is the captain's age, which is three. What is the location?",
       "maxTries": 3,
-      "attachment": "/attachments/logbook.txt"
+      "attachment": "/attachments/logbook.txt",
+      "correctAnswer": "THE TREASURE IS BURIED",
+      "status": "unsolved"
     },
     "shipwreck": {
       "domain": "Forensics",
@@ -39,7 +41,9 @@
       "questionType": "text",
       "questionContent": "We've recovered a water-logged logbook from a ghostly galleon that appeared off the coast. Most of the text is corrupted, but there's a strange sequence of characters hidden within the metadata of the document. Analyze the attached file to uncover the ship's secret name, which is the flag.",
       "maxTries": 3,
-      "attachment": "/attachments/logbook.txt"
+      "attachment": "/attachments/logbook.txt",
+      "correctAnswer": "flag{TheSaltySeaDog}",
+      "status": "unsolved"
     },
     "treasure": {
       "domain": "Web Exploitation",
@@ -47,7 +51,9 @@
       "questionType": "text",
       "questionContent": "Ye've snuck a look at a port merchant's online ledger at 'merchant-of-seas.com/balance?user=13'. The page only shows yer own gold, but the old sea dogs whisper of a flaw. They say by tinkering with the URL, ye can spy on anyone's balance. Your mission is to find the parameter that reveals the administrator's vast fortune. The value of the administrator's gold is the flag! Hint: The admin is always user number 1.",
       "maxTries": 3,
-      "attachment": "/attachments/logbook.txt"
+      "attachment": "/attachments/logbook.txt",
+      "correctAnswer": "1000000",
+      "status": "unsolved"
     }
-  } 
+  }
 }
