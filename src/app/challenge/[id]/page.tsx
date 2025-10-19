@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, FC } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion'; 
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Define the structure for a challenge
 interface Challenge {
@@ -20,31 +20,23 @@ const AnchorIcon: FC = () => (
     </svg>
 );
 
-
-// 2. ANIMATION VARIANTS
-// Define the animation properties for the popup
+// Animation variants for the popup
 const popupVariants = {
-  hidden: { // State when component is not visible
+  hidden: {
     opacity: 0,
     scale: 0.85,
     y: 40,
-    transition: {
-      duration: 0.2,
-      ease: "easeIn"
-    }
+    transition: { duration: 0.2, ease: "easeIn" }
   },
-  visible: { // State when component is visible
+  visible: {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: {
-      duration: 0.3,
-      ease: "easeOut"
-    }
+    transition: { duration: 0.3, ease: "easeOut" }
   }
 };
 
-// 3. MAIN CHALLENGE PAGE COMPONENT
+// Main Challenge Page Component
 const ChallengePage = ({ params }: { params: { id: string } }) => {
   const [isPopupVisible, setPopupVisible] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
@@ -132,7 +124,7 @@ const ChallengePage = ({ params }: { params: { id: string } }) => {
         .background-content { position: relative; width: 100%; height: 100%; transition: filter 0.3s ease-in-out; }
         .content-blurred { filter: blur(8px); }
         .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem;}
-        .popup-close-button { position: absolute; top: 1rem; right: 1.5rem; background: none; border: none; font-size: 2.5rem; color: #78350f; cursor: pointer; line-height: 1; transition: transform 0.2s; }
+        .popup-close-button { position: absolute; top: 1rem; right: 1.5rem; background: none; border: none; font-size: 2.5rem; color: #78350f; cursor: pointer; line-height: 1; transition: transform 0.2s; z-index: 30; }
         .popup-close-button:hover { transform: scale(1.2); }
       `}</style>
 
@@ -148,72 +140,81 @@ const ChallengePage = ({ params }: { params: { id: string } }) => {
           {renderClickableChest()}
         </div>
 
-        {/* <-- 3. WRAP CONDITIONAL RENDER WITH AnimatePresence --> */}
         <AnimatePresence>
           {isPopupVisible && challenge && (
             <motion.div
               className="popup-overlay"
-              // Animate the background overlay
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
-              {/* <-- 4. USE motion.div FOR THE POPUP AND APPLY VARIANTS --> */}
-              <motion.div
-                className="w-full max-w-5xl bg-amber-50/90 backdrop-blur-sm rounded-lg shadow-2xl shadow-black/50 border-4 border-yellow-900/60 p-6 sm:p-10 relative overflow-hidden"
-                variants={popupVariants}
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
-              >
-                <div className="absolute -top-2 -left-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
-                <div className="absolute -bottom-2 -right-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(100% 100%, 0 100%, 100% 0)'}}></div>
-                <button className="popup-close-button" onClick={togglePopup}>&times;</button>
-
-                <div className="text-center mb-4">
-                  <h1 className="text-4xl sm:text-6xl text-amber-900/80 font-pirata tracking-wider">{challenge.title}</h1>
-                  <p className={`font-im-fell text-lg sm:text-xl font-bold ${getTriesCounterClass()}`}>Attempts Left: {triesLeft}/{challenge.maxTries}</p>
-                </div>
-                
-                <div className="my-6 border-t-2 border-dashed border-amber-800/30"></div>
-
-                <div className="mb-6">
-                  {/* <h2 className="font-im-fell text-lg text-amber-900/70 mb-2">Port of Call:</h2> */}
-          <div className="w-full bg-amber-900/5 rounded-md px-4 py-4 text-amber-900 min-h-[60px] flex items-center justify-center text-2xl font-bold font-im-fell">
-    {challenge.domain}
-  </div>
-                </div>
-                
-                <div className="mb-6">
-                   {/* <h2 className="font-im-fell text-lg text-amber-900/70 mb-2">The Quest:</h2> */}
-                  {challenge.questionType === 'text' ? (
-                    <div className="w-full bg-transparent rounded-md p-4 text-amber-900/90 min-h-[100px] text-center italic text-xl border-2 border-amber-800/20 border-dashed">{challenge.questionContent}</div>
-                  ) : (
-                    <div className="w-full flex justify-center p-4 border-2 border-amber-800/20 border-dashed rounded-md">
-                      <Image src={challenge.questionContent} alt="Challenge Image" width={400} height={300} className="question-image rounded-md" />
-                    </div>
-                  )}
-                </div>
-                
-                <div className="mb-8">
-                  <h2 className="font-im-fell text-lg text-amber-900/70 mb-2">Scribe Yer Reply:</h2>
-                  <input
-                    type="text"
-                    value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    placeholder="Chart yer course here, matey..."
-                    className="w-full h-[60px] bg-amber-900/5 border-2 border-amber-800/30 rounded-md px-4 text-amber-900 placeholder-amber-800/40 focus:outline-none focus:ring-2 focus:ring-amber-700 focus:border-amber-700 transition-all duration-300 font-serif text-lg shadow-inner shadow-black/10"
+              {/* --- 1. NEW WRAPPER FOR POSITIONING --- */}
+              <div className="relative">
+                {/* --- 2. SKULL MOVED OUTSIDE & POSITIONED ON TOP --- */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20">
+                  <Image
+                    src="/sbone.svg" 
+                    alt="Skull Icon"
+                    width={100}
+                    height={100}
+                    className="drop-shadow-lg"
                   />
                 </div>
 
-                
-                <div className="flex flex-col sm:flex-row gap-4">
-                  {challenge.attachment && (
-                    <a href={challenge.attachment} download className="flex-1 flex items-center justify-center bg-transparent hover:bg-amber-800/10 border-2 border-amber-800/50 text-amber-900 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-md hover:shadow-lg shadow-black/20"><AnchorIcon /> Attach Map</a>
-                  )}
-                  <button onClick={handleSubmit} disabled={triesLeft === 0} aria-disabled={triesLeft === 0} className="flex-1 bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-700 hover:to-amber-600 border-2 border-amber-900/50 text-amber-50 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-lg hover:shadow-xl shadow-black/30 hover:shadow-amber-900/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">Send the Crow</button>
-                </div>
-              </motion.div>
+                <motion.div
+                  className="w-full max-w-4xl bg-amber-50/90 backdrop-blur-sm rounded-lg shadow-2xl shadow-black/50 border-4 border-yellow-900/60 p-6 sm:p-10 relative z-10"
+                  variants={popupVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                >
+                  <div className="absolute -top-2 -left-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
+                  <div className="absolute -bottom-2 -right-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(100% 100%, 0 100%, 100% 0)'}}></div>
+                  <button className="popup-close-button" onClick={togglePopup}>&times;</button>
+
+                  {/* --- 3. HEADER PADDING ADJUSTED FOR NEW ICON PLACEMENT --- */}
+                  <div className="text-center mb-4 pt-12">
+                    <h1 className="text-4xl sm:text-5xl text-amber-900/80 font-pirata tracking-wider">{challenge.title}</h1>
+                    <p className={`font-im-fell text-lg sm:text-xl font-bold ${getTriesCounterClass()}`}>Attempts Left: {triesLeft}/{challenge.maxTries}</p>
+                  </div>
+                  
+                  <div className="my-6 border-t-2 border-dashed border-amber-800/30"></div>
+
+                  <div className="mb-6">
+                    <div className="w-full bg-amber-900/5 rounded-md px-4 py-4 text-amber-900 min-h-[60px] flex items-center justify-center text-2xl font-bold font-im-fell">
+                      {challenge.domain}
+                    </div>
+                  </div>
+                  
+                  <div className="mb-6">
+                    {challenge.questionType === 'text' ? (
+                      <div className="w-full bg-transparent rounded-md p-4 text-amber-900/90 min-h-[100px] text-center italic text-xl border-2 border-amber-800/20 border-dashed">{challenge.questionContent}</div>
+                    ) : (
+                      <div className="w-full flex justify-center p-4 border-2 border-amber-800/20 border-dashed rounded-md">
+                        <Image src={challenge.questionContent} alt="Challenge Image" width={400} height={300} className="question-image rounded-md" />
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="mb-8">
+                    <h2 className="font-im-fell text-lg text-amber-900/70 mb-2">Scribe Yer Reply:</h2>
+                    <input
+                      type="text"
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      placeholder="Chart yer course here, matey..."
+                      className="w-full h-[60px] bg-amber-900/5 border-2 border-amber-800/30 rounded-md px-4 text-amber-900 placeholder-amber-800/40 focus:outline-none focus:ring-2 focus:ring-amber-700 focus:border-amber-700 transition-all duration-300 font-serif text-lg shadow-inner shadow-black/10"
+                    />
+                  </div>
+                  
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    {challenge.attachment && (
+                      <a href={challenge.attachment} download className="flex-1 flex items-center justify-center bg-transparent hover:bg-amber-800/10 border-2 border-amber-800/50 text-amber-900 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-md hover:shadow-lg shadow-black/20"><AnchorIcon /> Attach Map</a>
+                    )}
+                    <button onClick={handleSubmit} disabled={triesLeft === 0} aria-disabled={triesLeft === 0} className="flex-1 bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-700 hover:to-amber-600 border-2 border-amber-900/50 text-amber-50 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-lg hover:shadow-xl shadow-black/30 hover:shadow-amber-900/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">Send the Crow</button>
+                  </div>
+                </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
