@@ -5,14 +5,11 @@ import { Pirata_One } from 'next/font/google';
 import { useState, useEffect } from 'react';
 import { CloudFlyIn } from './Cloud';
 
-
-
 const pirata = Pirata_One({
   subsets: ['latin'],
   weight: ['400'],
 });
 
-// --- Interface and Data ---
 interface MapPoint {
   id: number;
   title: string;
@@ -20,7 +17,6 @@ interface MapPoint {
   position: { top: string; left: string };
   targetPage: string;
 }
-
 
 const mapPoints: MapPoint[] = [
     { id: 1, title: 'Cryptography ', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Crypto' },

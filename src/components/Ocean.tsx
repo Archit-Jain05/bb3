@@ -1,142 +1,229 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
-import SkyManager from './SkyManager'; // Import the new component
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import SkyManager from './SkyManager';
+import { DomainWiseLeaderBoard } from './DomainWiseLeaderBoard';
+import NavIcon from './NavIcon';
+import Leaderboard from './Leaderboard';
+import IslandManager from './IslandManager';
 
 const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [isInitialized, setInitialized] = useState(false);
+  const shipModelRef = useRef<THREE.Group | null>(null);
+  const threeObjectsRef = useRef<{
+    scene: THREE.Scene;
+    camera: THREE.PerspectiveCamera;
+    renderer: THREE.WebGLRenderer;
+    water: Water;
+    sky: Sky;
+    ambientLight: THREE.AmbientLight;
+    directionalLight: THREE.DirectionalLight;
+    orbitControls: OrbitControls;
+  } | null>(null);
 
-  // State to hold the core three.js objects to pass to children
-  const [threeObjects, setThreeObjects] = useState<{
-    scene: THREE.Scene | null;
-    water: Water | null;
-  }>({ scene: null, water: null });
+  const controls = useRef({ forward: false, backward: false, left: false, right: false });
 
-  // Ref to store keyboard input state
-  const controls = useRef({
-    forward: false,
-    backward: false,
-    left: false,
-    right: false,
-    turnLeft: false, 
-    turnRight: false,
-  });
-
-  // Main useEffect for scene, camera, renderer, and water setup
   useEffect(() => {
     const currentMount = mountRef.current;
-    if (!currentMount) return;
+    if (!currentMount || threeObjectsRef.current) {
+      return;
+    }
 
-    // --- Basic Scene Setup ---
+    // --- SCENE SETUP (No changes here) ---
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 1, 20000);
-    camera.position.set(30, 20, 100);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 20000);
+    camera.position.set(0, 8, -16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     currentMount.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    directionalLight.position.set(100, 120, 80);
+    directionalLight.castShadow = true;
+    scene.add(directionalLight);
+
+    const sky = new Sky();
+    sky.scale.setScalar(10000);
+    scene.add(sky);
     
-    // --- Water ---
     const waterGeometry = new THREE.PlaneGeometry(10000, 10000);
     const water = new Water(waterGeometry, {
-      textureWidth: 512,
-      textureHeight: 512,
-      waterNormals: new THREE.TextureLoader().load('/waternormals.jpg', (texture) => {
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-      }),
-      alpha: 1.0,
-      sunDirection: new THREE.Vector3(),
-      sunColor: 0xffffff,
-      waterColor: 0x005a9c, 
-      distortionScale: 3.7,
-      fog: scene.fog !== undefined,
+        textureWidth: 512,
+        textureHeight: 512,
+        waterNormals: new THREE.TextureLoader().load('/waternormals.jpg', (texture) => {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        }),
+        sunDirection: directionalLight.position.clone().normalize(),
+        sunColor: 0xffffff,
+        waterColor: 0x001e0f, // More realistic deep ocean color
+        distortionScale: 3.7,
+        fog: scene.fog !== undefined,
     });
     water.rotation.x = -Math.PI / 2;
+    water.receiveShadow = true; // Allows the water to receive shadows
     scene.add(water);
 
-    // Set state with created objects
-    setThreeObjects({ scene, water });
-
-    // --- Event Listeners ---
-    const handleKeyDown = (event: KeyboardEvent) => {
-      switch (event.key.toLowerCase()) {
-        case 'w': controls.current.forward = true; break;
-        case 's': controls.current.backward = true; break;
-        case 'a': controls.current.right = true; break;
-        case 'd': controls.current.left = true; break;
-        case 'arrowleft': controls.current.turnLeft = true; break;
-        case 'arrowright': controls.current.turnRight = true; break;
-      }
-    };
-    const handleKeyUp = (event: KeyboardEvent) => {
-      switch (event.key.toLowerCase()) {
-        case 'w': controls.current.forward = false; break;
-        case 's': controls.current.backward = false; break;
-        case 'a': controls.current.right = false; break;
-        case 'd': controls.current.left = false; break;
-        case 'arrowleft': controls.current.turnLeft = false; break;
-        case 'arrowright': controls.current.turnRight = false; break;
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
+    const orbitControls = new OrbitControls(camera, renderer.domElement);
+    orbitControls.enableRotate = false;
+    orbitControls.enableZoom = false;
+    orbitControls.enablePan = false;
+    orbitControls.enableDamping = true;
+    orbitControls.dampingFactor = 0.08;
+    orbitControls.enabled = false;
     
-    // --- Animation Loop ---
+    threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
+
+    // --- ANIMATION LOOP DEFINITION ---
+    // We define the loop and its constants here, but we DON'T start it yet.
     const clock = new THREE.Clock();
+    let animationFrameId: number;
+    const MOVE_SPEED = 60.0; 
+    const TURN_SPEED = 1.5;
+    const SHIP_BASE_Y = -1.5;
+
     const animate = () => {
-      requestAnimationFrame(animate);
-      const deltaTime = clock.getDelta();
-      const moveSpeed = 60.0;
-      const turnSpeed = 1.5;
+      animationFrameId = requestAnimationFrame(animate);
+      let deltaTime = clock.getDelta();
 
-      const moveDirection = new THREE.Vector3();
-      const velocity = new THREE.Vector3();
-      camera.getWorldDirection(moveDirection);
-      if (controls.current.forward) velocity.add(moveDirection);
-      if (controls.current.backward) velocity.sub(moveDirection);
-      const strafeDirection = new THREE.Vector3().crossVectors(camera.up, moveDirection);
-      if (controls.current.left) velocity.sub(strafeDirection);
-      if (controls.current.right) velocity.add(strafeDirection);
-      camera.position.addScaledVector(velocity, moveSpeed * deltaTime);
-      camera.position.y = 20;
-      if (controls.current.turnLeft) camera.rotation.y += turnSpeed * deltaTime;
-      if (controls.current.turnRight) camera.rotation.y -= turnSpeed * deltaTime;
+      const three = threeObjectsRef.current;
+      const ship = shipModelRef.current;
 
-      water.material.uniforms['time'].value += 3.0 / 60.0;
-      renderer.render(scene, camera);
+      // This guard is now extra safe, but the logic ensures it will always pass.
+      if (!three || !ship) return;
+
+      three.water.material.uniforms['time'].value += 0.2 * deltaTime;
+
+      // Ship movement logic remains the same
+      if (controls.current.forward) ship.translateZ(MOVE_SPEED * deltaTime);
+      if (controls.current.backward) ship.translateZ(-MOVE_SPEED * 0.75 * deltaTime);
+      if (controls.current.left) ship.rotateY(TURN_SPEED * deltaTime);
+      if (controls.current.right) ship.rotateY(-TURN_SPEED * deltaTime);
+      
+      ship.position.y = SHIP_BASE_Y + Math.sin(clock.getElapsedTime() * 0.7) * 0.05;
+      
+      const shipWorldPos = new THREE.Vector3();
+      ship.getWorldPosition(shipWorldPos);
+      
+      const followOffset = new THREE.Vector3(0, 20, -50);
+      const desiredOffset = followOffset.clone().applyQuaternion(ship.quaternion);
+      const desiredCamPos = shipWorldPos.clone().add(desiredOffset);
+      
+      three.camera.position.lerp(desiredCamPos, 0.08);
+      const lookAtPos = shipWorldPos.clone().add(new THREE.Vector3(0, 10, 0));
+      three.orbitControls.target.lerp(lookAtPos, 0.08);
+      
+      three.orbitControls.update();
+      three.renderer.render(three.scene, three.camera);
     };
-    animate();
-    onLoaded();
+
+    function handleKeyDown (e: KeyboardEvent) {
+      if (!shipModelRef.current) return;
+      switch (e.key) {
+        case 'ArrowUp': controls.current.forward = true; break;
+        case 'ArrowDown': controls.current.backward = true; break;
+        case 'ArrowLeft': controls.current.left = true; break;
+        case 'ArrowRight': controls.current.right = true; break;
+      }
+    };
+    function handleKeyUp (e: KeyboardEvent) {
+      if (!shipModelRef.current) return;
+      switch (e.key) {
+        case 'ArrowUp': controls.current.forward = false; break;
+        case 'ArrowDown': controls.current.backward = false; break;
+        case 'ArrowLeft': controls.current.left = false; break;
+        case 'ArrowRight': controls.current.right = false; break;
+      }
+    };
+
+    // --- MODEL LOADING & STARTING THE APP ---
+    const gltfLoader = new GLTFLoader();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('/draco/');
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.load(
+      '/models/nave_new.glb', 
+      (gltf) => {
+        const model = gltf.scene;
+        model.position.set(0, -1.5, 0);
+        model.scale.set(2, 2, 2);
+        model.rotation.y = Math.PI;
+        model.traverse(child => {
+          if ((child as THREE.Mesh).isMesh) {
+            child.castShadow = true; child.receiveShadow = true;
+          }
+        });
+        scene.add(model);
+        shipModelRef.current = model;
+
+        if (currentMount) {
+            currentMount.focus();
+        }
+
+        threeObjectsRef.current!.orbitControls.enabled = true;
+
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        animate(); 
+        
+        setInitialized(true);
+        if (onLoaded) onLoaded();
+      },
+      undefined,
+      (error) => { console.error("FATAL ERROR: Failed to load ship model!", error); }
+    );
     
     const onWindowResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const three = threeObjectsRef.current;
+      if (!three) return;
+      three.camera.aspect = window.innerWidth / window.innerHeight;
+      three.camera.updateProjectionMatrix();
+      three.renderer.setSize(window.innerWidth, window.innerHeight);
     };
     window.addEventListener('resize', onWindowResize);
 
-    // --- Cleanup ---
     return () => {
-      window.removeEventListener('resize', onWindowResize);
+      cancelAnimationFrame(animationFrameId);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
-      if (currentMount && currentMount.contains(renderer.domElement)) {
+      window.removeEventListener('resize', onWindowResize);
+      if (currentMount && renderer.domElement) {
         currentMount.removeChild(renderer.domElement);
       }
-      waterGeometry.dispose();
-      (water.material as THREE.Material).dispose();
-      renderer.dispose();
+      threeObjectsRef.current = null;
+      shipModelRef.current = null;
     };
-  }, []);
+  }, [onLoaded]); 
   
   return (
-    <div ref={mountRef} style={{ width: '100%', height: '100vh', cursor: 'crosshair' }}>
-      {threeObjects.scene && threeObjects.water && (
-        <SkyManager scene={threeObjects.scene} water={threeObjects.water} />
+    <div ref={mountRef} tabIndex={0} style={{ width: '100%', height: '100vh', overflow: 'hidden' }}>
+      {isInitialized && threeObjectsRef.current && (
+        <>
+          <SkyManager 
+            scene={threeObjectsRef.current.scene} 
+            water={threeObjectsRef.current.water}
+            ambientLight={threeObjectsRef.current.ambientLight} 
+            directionalLight={threeObjectsRef.current.directionalLight} 
+            sky={threeObjectsRef.current.sky}
+            renderer={threeObjectsRef.current.renderer}
+          />
+          <IslandManager scene={threeObjectsRef.current.scene}/>
+          <DomainWiseLeaderBoard />
+          <Leaderboard />
+          <NavIcon/>
+        </>
       )}
     </div>
   );

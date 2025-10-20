@@ -1,13 +1,10 @@
-/* Leaderboard.css */
-
-/* Pirate Font */
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap');
 
-/* Default styles */
+/* Default styles (No changes here) */
 .leaderboard-icon {
   position: fixed;
-  bottom: 20px;
-  left: 20px;
+  bottom: 0px;
+  left: 0px;
   cursor: pointer;
   transition: transform 0.3s ease;
   z-index: 9;
@@ -106,11 +103,23 @@ h2 {
   vertical-align: middle;
 }
 
+/* --- CHANGE #1: Define explicit widths for table columns --- */
+.leaderboard-table th:nth-child(1),
+.leaderboard-table td:nth-child(1) {
+  width: 20%; /* Rank column */
+}
+
 .leaderboard-table th:nth-child(2),
 .leaderboard-table td:nth-child(2) {
-  text-align: left;
-  padding-left: 15px;
+  width: 55%; /* Team Name column */
+  text-align: center;
 }
+
+.leaderboard-table th:nth-child(3),
+.leaderboard-table td:nth-child(3) {
+  width: 25%; /* Score column */
+}
+/* --- END CHANGE #1 --- */
 
 .leaderboard-table thead {
   display: table;
@@ -146,29 +155,32 @@ h2 {
   margin-top: 15px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 35px; 
+  /* We don't need justify-content when using flex-basis */
+  padding: 0 5px; /* Match table padding */
+  box-sizing: border-box; /* Ensure padding is included in width */
   color: white;
   font-size: clamp(1.4rem, 2.5vw, 2rem);
   font-weight: bold;
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
 }
 
+/* --- CHANGE #2: Sync the "my team" widths and alignments with the table --- */
 .log-rank {
-  text-align: right;
-  flex-basis: 15%;
+  flex-basis: 20%; /* Match table's first column */
+  text-align: center; /* Match table cell alignment */
 }
 .log-name {
+  flex-basis: 55%; /* Match table's second column */
   text-align: center;
-  flex-grow: 1;
-  padding-left: 8px;
-}
-.log-score {
-  text-align: center;
-  flex-basis: 27%;
 }
 
-/* Custom Scrollbar */
+.log-score {
+  flex-basis: 25%; /* Match table's third column */
+  text-align: center; /* Match table cell alignment */
+}
+/* --- END CHANGE #2 --- */
+
+/* Custom Scrollbar (No changes here) */
 .scrollable-tbody::-webkit-scrollbar {
   width: 10px;
 }
@@ -180,4 +192,3 @@ h2 {
   background: #4a2c2a;
   border-radius: 10px;
 }
-

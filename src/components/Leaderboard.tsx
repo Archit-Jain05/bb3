@@ -1,45 +1,44 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
+import useSWR from 'swr';
 import './Leaderboard.css';
 
-// Define the structure of a team's data to match the JSON
+// Update the interface to include 'rank' which comes from the /team endpoint
 interface Team {
-  rank: number;
+  pos: number;
   name: string;
   score: number;
+  place: string; // Add rank as an optional property
 }
+
+const fetcher = (url: string) => fetch(url).then(res => res.json());
 
 const Leaderboard = () => {
   const [isOpen, setIsOpen] = useState(false);
-  
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [myTeam, setMyTeam] = useState<Team | null>(null);
-  const [otherTeams, setOtherTeams] = useState<Team[]>([]);
-  
-  const myTeamName = "Kraken's Crew";
 
-  useEffect(() => {
-    if (isOpen) {
-      fetch('/data.json')
-        .then((response) => response.json())
-        .then((data) => {
-          const allTeams: Team[] = data.leaderboard;
-          
-          const userTeam = allTeams.find(team => team.name === myTeamName) || null;
-          const otherTeamsData = allTeams.filter(team => team.name !== myTeamName);
-          
-          setTeams(allTeams);
-          setMyTeam(userTeam);
-          setOtherTeams(otherTeamsData);
-        })
-        .catch((error) => console.error("Failed to fetch leaderboard data:", error));
-    }
-  }, [isOpen]);
+  const { 
+    data: scoreboardData, 
+    error: scoreboardError, 
+    isLoading: isScoreboardLoading,
+    mutate: refreshScoreboard
+  } = useSWR('/api/ctf/scoreboard', fetcher, {
+    refreshInterval: 600000,
+  });
+
+  const { 
+    data: teamData, 
+    error: teamError, 
+    isLoading: isTeamLoading,
+    mutate: refreshTeam
+  } = useSWR('/api/ctf/team', fetcher);
 
   const toggleLeaderboard = () => {
     setIsOpen(!isOpen);
   };
+  
+  const myTeam: Team = teamData?.data || { pos: 0, name: 'Team', score: 0, place: '0' };
+  const allTeams: Team[] = scoreboardData?.data || [];
 
   return (
     <div>
@@ -49,6 +48,7 @@ const Leaderboard = () => {
           alt="Leaderboard"
           width={200}
           height={200}
+          priority
         />
       </div>
       {isOpen && (
@@ -57,7 +57,9 @@ const Leaderboard = () => {
             <button className="close-button" onClick={toggleLeaderboard}>
               &times;
             </button>
-            <h2>Captain's Log: CTF Rankings</h2>
+            <div className="leaderboard-header">
+                <h2>Captain's Log: CTF Rankings</h2>
+            </div>
             <div className="table-wrapper">
               <table className="leaderboard-table">
                 <thead>
@@ -68,19 +70,25 @@ const Leaderboard = () => {
                   </tr>
                 </thead>
                 <tbody className="scrollable-tbody">
-                  {otherTeams.map((team) => (
-                    <tr key={team.rank}>
-                      <td>{team.rank}</td>
+                  {(isScoreboardLoading || isTeamLoading) && <tr><td colSpan={3}>Loading Ranks...</td></tr>}
+                  {scoreboardError && <tr><td colSpan={3}>Failed to load scoreboard.</td></tr>}
+                  
+                  {allTeams.map((team) => (
+                    <tr key={team.pos}>
+                      <td>{team.pos}</td>
                       <td>{team.name}</td>
                       <td>{team.score} pts</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {/* UPDATED: Replaced <tfoot> with a div for the log background */}
+              
+              {teamError && <div className="my-team-error">Could not load your team data.</div>}
               {myTeam && (
                 <div className="my-team-log-container">
-                  <span className="log-rank">{myTeam.rank}</span>
+                  {/* --- THIS IS THE FIX --- */}
+                  <span className="log-rank">{parseInt(myTeam.place)}</span>
+                  {/* --- END OF FIX --- */}
                   <span className="log-name">{myTeam.name}</span>
                   <span className="log-score">{myTeam.score} pts</span>
                 </div>
@@ -94,4 +102,3 @@ const Leaderboard = () => {
 };
 
 export default Leaderboard;
-

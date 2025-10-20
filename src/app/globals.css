@@ -1,6 +1,6 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap');
+@import "tailwindcss";
 html,
 body,
 #__next {
@@ -14,9 +14,6 @@ body {
   overflow: hidden;
   background-color: #000;
 }
-
-
-
 
 /* The parrot icon that opens the map. */
 .map-icon {

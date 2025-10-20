@@ -5,254 +5,231 @@ import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
-type WeatherState = 'Morning' | 'Evening' | 'Night';
+type WeatherState = 'morning' | 'sunset' | 'night';
 
 interface SkyManagerProps {
   scene: THREE.Scene | null;
   water: Water | null;
+  ambientLight: THREE.AmbientLight | null; 
+  directionalLight: THREE.DirectionalLight | null; 
+  sky: Sky | null;
+  renderer: THREE.WebGLRenderer | null;
 }
 
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-const clamp = (x: number, min: number, max: number): number =>
-  Math.min(Math.max(x, min), max);
-
-const getStateForCurrentTime = (): WeatherState => {
-  const hour = new Date().getHours();
-  if (hour >= 8 && hour < 12) return 'Morning';
-  if (hour >= 12 && hour < 18) return 'Evening';
-  return 'Night';
+// Helper function for linear change of sky
+const lerp = (start: number, end: number, amt: number) => {
+  return (1 - amt) * start + amt * end;
 };
 
-const SkyManager = ({ scene, water }: SkyManagerProps) => {
-  const skyRef = useRef<Sky | null>(null);
+const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, renderer }: SkyManagerProps) => {
+
+  const weatherConfig = {
+    morning: { turbidity: 8, rayleigh: 2, mieCoefficient: 0.005, mieDirectionalG: 0.9, elevation: 8, azimuth: 180, sunColor: 0xffffff, ambientIntensity: 0.5, directionalIntensity: 0.8, exposure: 0.5},
+    sunset: { turbidity: 22, rayleigh: 15, mieCoefficient: 0.01, mieDirectionalG: 0.7, elevation: 1.5, azimuth: 180, sunColor: 0xff0000 , ambientIntensity: 0.3, directionalIntensity: 0.6, exposure: 0.4},
+    night: { turbidity: 4, rayleigh: 3, mieCoefficient: 0, mieDirectionalG: 0, elevation: -90, azimuth: 180, sunColor: 0x222222, ambientIntensity: 0.25, directionalIntensity: 0.4, exposure: 0.45 },
+  };
+
+  // State and refs for managing transitions of sky
+  const [sourceState, setSourceState] = useState<WeatherState | null>(null);
+  const [targetState, setTargetState] = useState<WeatherState | null>(null);
+  const transitionProgress = useRef(1);
+  const transitionDuration = 10; // Transition will take 10 seconds
+  
   const sunRef = useRef<THREE.Vector3 | null>(null);
   const starsRef = useRef<THREE.Points | null>(null);
   const moonRef = useRef<THREE.Sprite | null>(null);
-  const sunMeshRef = useRef<THREE.Mesh | null>(null);
 
-  const [activeState, setActiveState] = useState<WeatherState>('Morning');
+  // Function to determine the state based on the current time
+  const getStateForCurrentTime = (): WeatherState => {
+    const hour = new Date().getHours();
+    if (hour >= 8 && hour < 12) return 'morning';
+    if (hour >= 12 && hour < 16) return 'sunset';
+    return 'night';
+  };
 
+  // Effect to set up sky, stars, and other related objects
   useEffect(() => {
     if (!scene) return;
 
     // Initialize sun position vector
     const sun = new THREE.Vector3();
     sunRef.current = sun;
-
-    // Add procedural sky
-    const sky = new Sky();
-    sky.scale.setScalar(10000);
-    scene.add(sky);
-    skyRef.current = sky;
-
-    // Add ambient light for overall scene illumination
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
-    scene.add(ambientLight);
-
-    // Create visible sun as a glowing sphere
-    const sunGeometry = new THREE.SphereGeometry(200, 32, 32);
-    const sunMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffdd66,
-      emissive: 0xffaa33,
-      emissiveIntensity: 1.5,
-    });
-    const sunMesh = new THREE.Mesh(sunGeometry, sunMaterial);
-    scene.add(sunMesh);
-    sunMeshRef.current = sunMesh;
-
-    // Load and add moon sprite
+    
     const loader = new THREE.TextureLoader();
-    const moonTex = loader.load('/textures/moon.png');
-    const moonMat = new THREE.SpriteMaterial({
-      map: moonTex,
-      transparent: true,
-      depthWrite: false,
-    });
-    const moon = new THREE.Sprite(moonMat);
+    const moonTexture = loader.load('/textures/moon.png');
+    const moonMaterial = new THREE.SpriteMaterial({ map: moonTexture, transparent: true, depthWrite: false });
+    
+    const moon = new THREE.Sprite(moonMaterial);
     moon.visible = false;
-    moon.scale.set(500, 500, 1);
     scene.add(moon);
     moonRef.current = moon;
-
-    // Generate a few stars (reduced count for sparsity)
-    const starsCount = 100;
+    
+    const starsCount = 50;
     const starsGeo = new THREE.BufferGeometry();
-    const positions = new Float32Array(starsCount * 3);
+    const starPositions = new Float32Array(starsCount * 3);
+    const starColors = new Float32Array(starsCount * 3);
+    const starSizes = new Float32Array(starsCount);
+    const color = new THREE.Color();
+
     for (let i = 0; i < starsCount; i++) {
       const i3 = i * 3;
-      const v = new THREE.Vector3();
-      v.setFromSphericalCoords(
-        8000 + Math.random() * 4000, // Far away placement
-        Math.acos(Math.random() * 2 - 1),
+      const vertex = new THREE.Vector3();
+      vertex.setFromSphericalCoords(
+        6000 + Math.random() * 1000,
+        Math.acos(Math.random()),
         2 * Math.PI * Math.random()
       );
-      positions[i3] = v.x;
-      positions[i3 + 1] = v.y;
-      positions[i3 + 2] = v.z;
+      starPositions[i3] = vertex.x;
+      starPositions[i3 + 1] = vertex.y;
+      starPositions[i3 + 2] = vertex.z;
+      starSizes[i] = 0.5 + Math.random() * 2.5;
+      const intensity = Math.random() * 0.7 + 0.3;
+      const tint = Math.random() < 0.1 ? 0xccccff : (Math.random() < 0.05 ? 0xffcccc : 0xffffff);
+      color.set(tint).multiplyScalar(intensity);
+      starColors[i3] = color.r;
+      starColors[i3 + 1] = color.g;
+      starColors[i3 + 2] = color.b;
     }
-    starsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const starsMat = new THREE.PointsMaterial({
-      size: 1.5,
-      color: 0xffffff,
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starsGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    starsGeo.setAttribute('size', new THREE.BufferAttribute(starSizes, 1));
+
+    const starsMaterial = new THREE.PointsMaterial({
+      size: 1.0,
+      sizeAttenuation: false,
+      vertexColors: true,
       transparent: true,
     });
-    const stars = new THREE.Points(starsGeo, starsMat);
+    const stars = new THREE.Points(starsGeo, starsMaterial);
     stars.visible = false;
     scene.add(stars);
     starsRef.current = stars;
-
-    // Cleanup function
+    
     return () => {
-      scene.remove(sky, moon, stars, sunMesh, ambientLight);
+      if (moon) scene.remove(moon);
+      if (stars) scene.remove(stars);
       starsGeo.dispose();
-      starsMat.dispose();
-      moonMat.dispose();
-      sunGeometry.dispose();
-      sunMaterial.dispose();
-      (sky.material as THREE.Material).dispose();
+      starsMaterial.dispose();
+      moonMaterial.map?.dispose();
+      moonMaterial.dispose();
     };
   }, [scene]);
 
-  // Update active state based on current time every minute
+  // Effect for animating the transition between states
   useEffect(() => {
-    const updateTime = () => setActiveState(getStateForCurrentTime());
-    updateTime();
-    const id = setInterval(updateTime, 60000);
-    return () => clearInterval(id);
-  }, []);
-
-  // Main animation loop for sky updates
-  useEffect(() => {
-    if (!scene || !skyRef.current || !sunRef.current || !water) return;
-
-    const sky = skyRef.current;
     const sun = sunRef.current;
     const stars = starsRef.current;
-    const moon = moonRef.current;
-    const sunMesh = sunMeshRef.current;
-    const uniforms = sky.material.uniforms;
 
-    const updateSky = () => {
-      const now = new Date();
-      const hour = now.getHours() + now.getMinutes() / 60;
+    if (!sky || !sun || !water || !sourceState || !targetState) return;
 
-      let elevation = 20;
-      let sunColor = new THREE.Color(0xffffff);
-      let skyColor = new THREE.Color(0x87ceeb);
-      let showStars = false;
-      let showMoon = false;
-      let opacity = 0;
+    let lastTime = 0;
+    let animationFrameId: number;
 
-      // --- MORNING (8 AM - 12 PM): Bright sunshine with sun high in the sky ---
-      if (hour >= 8 && hour < 12) {
-        const t = (hour - 8) / (12 - 8); // Progress from 8 to 12
-        elevation = lerp(50, 80, t); // Sun rises to top of sky
-        sunColor.set(0xffffff); // Bright white sun
-        skyColor.set(0x87ceeb); // Clear blue sky
-        uniforms['turbidity'].value = 8;
-        uniforms['rayleigh'].value = 3;
-
-        if (sunMesh) {
-          const mat = sunMesh.material as THREE.MeshStandardMaterial;
-          mat.color.set(0xffffff);
-          mat.emissive.set(0xffffcc);
-          mat.emissiveIntensity = 2.0; // Strong glow for bright sunshine
-          sunMesh.visible = true;
-        }
-      }
-
-      // --- EVENING (12 PM - 6 PM): Complete orangish-red sky with gradual sunset ---
-      else if (hour >= 12 && hour < 18) {
-        const t = clamp((hour - 12) / (18 - 12), 0, 1); // Progress from 12 to 18
-        elevation = lerp(80, -10, t); // Sun sets gradually from high to horizon
-
-        const c = new THREE.Color(0xffd080).lerp(new THREE.Color(0xff3300), t);
-        sunColor.copy(c);
-
-        if (sunMesh) {
-          const mat = sunMesh.material as THREE.MeshStandardMaterial;
-          mat.color.copy(c);
-          mat.emissive.copy(new THREE.Color(0xff6600).lerp(new THREE.Color(0xff2200), t));
-          mat.emissiveIntensity = lerp(2.0, 3.0, t); // Intensify glow as it sets
-          sunMesh.visible = true;
+    const animateTransition = (timestamp: number) => {
+      if (lastTime > 0) {
+        const deltaTime = (timestamp - lastTime) / 1000;
+        if (transitionProgress.current < 1) {
+          transitionProgress.current += deltaTime / transitionDuration;
+          transitionProgress.current = Math.min(transitionProgress.current, 1);
         }
 
-        // Full orangish-red sky: Vivid, saturated color dominating the entire scene
-        const vividOrange = new THREE.Color(0xff4500); // Bright orange-red base
-        const deepRedOrange = new THREE.Color(0xcc2200); // Deeper red for late evening
-        const skyEvening = vividOrange.lerp(deepRedOrange, t * 0.8); // Bias to keep it bright and saturated
-        skyColor.copy(skyEvening);
+        const progress = transitionProgress.current;
+        const sourceParams = weatherConfig[sourceState];
+        const targetParams = weatherConfig[targetState];
 
-        // Enhance red atmospheric scattering for complete orangish-red effect
-        uniforms['turbidity'].value = 35; // High for red hues
-        uniforms['rayleigh'].value = 0.05; // Low for less blue scatter
-        if (uniforms['mieCoefficient']) uniforms['mieCoefficient'].value = 0.005; // Fine-tune haze
-        if (uniforms['mieDirectionalG']) uniforms['mieDirectionalG'].value = 0.8;
+        const skyUniforms = sky.material.uniforms;
+        skyUniforms['turbidity'].value = lerp(sourceParams.turbidity, targetParams.turbidity, progress);
+        skyUniforms['rayleigh'].value = lerp(sourceParams.rayleigh, targetParams.rayleigh, progress);
+        skyUniforms['mieCoefficient'].value = lerp(sourceParams.mieCoefficient, targetParams.mieCoefficient, progress);
+        skyUniforms['mieDirectionalG'].value = lerp(sourceParams.mieDirectionalG, targetParams.mieDirectionalG, progress);
+
+        const elevation = lerp(sourceParams.elevation, targetParams.elevation, progress);
+        const phi = THREE.MathUtils.degToRad(90 - elevation);
+        const theta = THREE.MathUtils.degToRad(180);
+        if (sky) sky.visible = elevation > -2;
+        sun.setFromSphericalCoords(1, phi, theta);
+        sky.material.uniforms['sunPosition'].value.copy(sun);
+        water.material.uniforms['sunDirection'].value.copy(sun).normalize();
+
+        const sunColor = new THREE.Color().lerpColors(new THREE.Color(sourceParams.sunColor), new THREE.Color(targetParams.sunColor), progress);
+        water.material.uniforms['sunColor'].value.copy(sunColor);
+
+        if (ambientLight) {
+          ambientLight.intensity = lerp(sourceParams.ambientIntensity, targetParams.ambientIntensity, progress);
+        }
+        if (directionalLight) {
+          directionalLight.intensity = lerp(sourceParams.directionalIntensity, targetParams.directionalIntensity, progress);
+        }
+        if (renderer) {
+            renderer.toneMappingExposure = lerp(sourceParams.exposure, targetParams.exposure, progress);
+        }
+
+        if (scene) {
+          const bgColor = new THREE.Color().lerpColors(
+            new THREE.Color(sourceParams.sunColor),
+            new THREE.Color(targetParams.sunColor),
+            progress
+          );
+          scene.background = bgColor;
+        }
+
+
+        if (stars) {
+          stars.visible = targetParams.elevation < 0 || sourceParams.elevation < 0;
+          if (stars.visible) {
+            (stars.material as THREE.PointsMaterial).opacity = Math.min(
+              lerp(sourceParams.elevation < 0 ? 1 : 0, targetParams.elevation < 0 ? 1 : 0, progress),
+              1
+            );
+          }
+        }
+        const moon = moonRef.current;
+        if (moon) {
+            moon.position.set(2000, 2000, -4000);
+            moon.scale.set(400, 400, 1);
+            moon.visible = targetParams.elevation < 0 || sourceParams.elevation < 0;
+
+            // Fade it in and out along with the stars
+            if (moon.visible) {
+                const opacity = Math.min(
+                    lerp(sourceParams.elevation < 0 ? 1 : 0, targetParams.elevation < 0 ? 1 : 0, progress),
+                    1
+                );
+                moon.material.opacity = opacity;
+            }
+        }
       }
-
-      // --- NIGHT (6 PM - 8 AM): Dark sky with sparse stars and moon ---
-      else {
-        elevation = -10; // Sun below horizon
-        sunColor.set(0x000000);
-        skyColor.set(0x000011); // Very dark blue-black for subtle depth
-        showStars = true;
-        showMoon = true;
-        opacity = 1;
-        uniforms['turbidity'].value = 2;
-        uniforms['rayleigh'].value = 0.01;
-
-        if (sunMesh) sunMesh.visible = false;
-      }
-
-      // Update sun position and uniforms
-      const phi = THREE.MathUtils.degToRad(90 - elevation);
-      const theta = THREE.MathUtils.degToRad(180);
-      sun.setFromSphericalCoords(1, phi, theta);
-      uniforms['sunPosition'].value.copy(sun);
-      water.material.uniforms['sunDirection'].value.copy(sun).normalize();
-      water.material.uniforms['sunColor'].value.copy(sunColor);
-
-      // Position the visible sun mesh
-      if (sunMesh) {
-        const sunDistance = 7000;
-        sunMesh.position.set(
-          Math.cos(theta) * sunDistance,
-          Math.sin(phi) * sunDistance,
-          0
-        );
-      }
-
-      // Set scene background color
-      scene.background = skyColor;
-
-      // Update stars visibility and opacity
-      if (stars) {
-        stars.visible = showStars;
-        (stars.material as THREE.PointsMaterial).opacity = opacity;
-      }
-
-      // Update moon visibility, opacity, and position (simple orbital path)
-      if (moon) {
-        moon.visible = showMoon;
-        (moon.material as THREE.SpriteMaterial).opacity = opacity;
-        const moonAngle = ((now.getHours() % 24) / 24) * Math.PI * 2 - Math.PI / 2;
-        const moonDistance = 5000;
-        const moonHeight = 2200;
-        moon.position.set(
-          Math.cos(moonAngle) * moonDistance,
-          moonHeight + Math.sin(moonAngle) * 800,
-          -4000
-        );
-      }
-
-      requestAnimationFrame(updateSky);
+      lastTime = timestamp;
+      animationFrameId = requestAnimationFrame(animateTransition);
     };
 
-    updateSky();
-  }, [scene, water]);
+    animateTransition(0);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [sourceState, targetState, water, ambientLight, directionalLight, renderer]); 
+
+  // Effect for checking the time and triggering state changes
+  useEffect(() => {
+    const initialState = getStateForCurrentTime();
+    setTargetState(initialState);
+    setSourceState(initialState);
+    transitionProgress.current = 1;
+
+    const intervalId = setInterval(() => {
+      const newState = getStateForCurrentTime();
+      if (newState !== targetState) {
+        setSourceState(targetState);
+        setTargetState(newState);
+        transitionProgress.current = 0;
+      }
+    }, 60000); 
+
+    return () => clearInterval(intervalId);
+  }, [targetState]);
 
   return null;
 };
 
 export default SkyManager;
-
