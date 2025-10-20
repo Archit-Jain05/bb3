@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, FC } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -24,8 +25,8 @@ const AnchorIcon: FC = () => (
 
 // Animation variants for the popup
 const popupVariants = {
-  hidden: { opacity: 0, scale: 0.85, y: 40, transition: { duration: 0.2, ease: "easeIn" }},
-  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" }}
+  hidden: { opacity: 0, scale: 0.85, y: 40, transition: { duration: 0.2 }},
+  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3 }}
 };
 
 // Main Challenge Page Component
@@ -38,6 +39,8 @@ const ChallengePage = ({ params }: { params: { id: string } }) => {
   const [error, setError] = useState<string | null>(null);
 
   const challengeId = params.id;
+
+  const router = useRouter();
 
   useEffect(() => {
     fetch('/Data.json')
@@ -134,6 +137,14 @@ const ChallengePage = ({ params }: { params: { id: string } }) => {
       `}</style>
 
       <div className="challenge-container bg-slate-900">
+        {/* fixed close/back button */}
+        <button
+          onClick={() => router.back()}
+          aria-label="Back"
+          className="fixed top-3 right-3 z-50 bg-black/60 text-amber-50 rounded-md w-9 h-9 flex items-center justify-center hover:scale-105 hover:bg-red-500 transition-transform cursor-pointer"
+        >
+          &times;
+        </button>
         <div className={`background-content relative ${isPopupVisible ? 'content-blurred' : ''}`}>
           <Image 
             src="/top-view-map.svg" 
