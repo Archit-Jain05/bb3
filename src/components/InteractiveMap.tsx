@@ -22,7 +22,7 @@ interface MapPoint {
 
 
 const mapPoints: MapPoint[] = [
-    { id: 1, title: 'Kraken\'s Lair', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/challenge/kraken' },
+    { id: 1, title: 'Kraken\'s Lair', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Crypto' },
     { id: 2, title: 'Shipwreck Cove', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/challenge/shipwreck' },
     { id: 3, title: 'Treasure Island', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/challenge/treasure' },
     { id: 4, title: 'Mermaid Lagoon', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/challenge/mermaid' },
