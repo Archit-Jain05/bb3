@@ -109,15 +109,17 @@
 }
 
 .domain-title {
-  position: relative; /* allow z-index stacking */
+  position: relative; /* allow z-index stacking if needed */
   z-index: 5;
   font-size: clamp(1.2rem, 2.5vw, 1.8rem);
   font-weight: bold;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 20px;
-  margin-top: 3.5%;
+  /* restored comfortable padding but kept compact so it doesn't cover content */
+  padding: 12px 24px;
+  /* keep the topic slightly lower but not overlapping the question */
+  margin-top: 2%;
   margin-left: 0;
   margin-right: 0;
   margin-inline: auto;
@@ -128,11 +130,12 @@
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
   letter-spacing: 1px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
 
-.domain-title:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(255, 160, 0, 0.7);
+  /* ensure long topic text wraps nicely */
+  max-width: 92%;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .tries-counter {
@@ -151,6 +154,7 @@
   background-color: #2e7d32;
 }
 
+/* bring the question a bit higher and reduce the scrollable area */
 .popup-question-area {
   overflow-y: auto;
   -ms-overflow-style: none;
@@ -159,44 +163,38 @@
   margin: 3% 2% 2% 2%;
   text-align: center;
   box-sizing: border-box;
-  max-height: calc(100vh - 300px);
 
-  /* restore sensible top spacing so question is visible */
-  padding-top: 12px;
+  /* reduce vertical space used by the question area so it sits higher on the page */
+  padding-top: 40px; /* was 80px */
+  max-height: calc(100vh - 360px); /* slightly smaller scrolling region */
 }
 
+/* move the question text up a bit (smaller top margin) and keep wrapping improvements */
 .popup-question-content {
   position: relative;
-  z-index: 10; /* ensure question content sits above the topic */
+  z-index: 10;
   display: block;
-  width: 60%;
-  max-width: 780px;
-  /* moderate upward shift so question is clearly above topic but not hidden */
-  margin: -12px auto 18px auto; /* reduced from -50px */
+  width: 70%;
+  max-width: 900px;
+  margin: 20px auto 18px auto; /* moved up from 60px -> 20px */
   box-sizing: border-box;
   transform: none;
+
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
-.popup-title {
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  font-weight: bold;
-  color: #3a1c1a;
-  text-align: center;
-  margin: 2% auto 2% auto;
-  padding-top: 2%;
-  background: transparent;
-  pointer-events: none;
-  z-index: 10;
-}
-
+/* slightly tighter typography for the question for improved readability */
 .popup-question-text {
-  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
-  line-height: 2.1; /* increased for better readability */
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 2.2;
   margin-bottom: 2%;
   margin-left: 0;
   margin-top: 0;
   white-space: normal;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .question-image {
@@ -254,61 +252,52 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px 22px;
+  padding: 14px 24px; /* slightly larger for better hit area */
   height: 64px;
   min-width: 180px;
   border-radius: 14px;
-  font-family: 'IM Fell English SC', serif;
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: 'IM Fell English SC', Georgia, serif; /* decorative serif + fallback */
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  font-size: 1.02rem;
   text-decoration: none;
   cursor: pointer;
   border: none;
   transition: transform 160ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms ease, opacity 120ms ease;
   will-change: transform, box-shadow;
-  box-shadow: 0 6px 18px rgba(28, 20, 12, 0.28), inset 0 -2px 0 rgba(255,255,255,0.04);
-  letter-spacing: 0.4px;
+  box-shadow: 0 8px 22px rgba(28, 20, 12, 0.20), inset 0 -2px 0 rgba(255,255,255,0.03);
   color: #fff;
 }
 
+/* keep original color palettes but enhance hover */
 .popup-attachment-button {
   background: linear-gradient(180deg, #c07b41 0%, #8b4513 60%, #5c2f15 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
 }
-
 .popup-attachment-button:hover {
-  background: linear-gradient(180deg, #8B4513 0%, #8b4513e5 100%);
-  color: white;
-  border: 1px solid #C8E6C9;
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 30px rgba(107,58,27,0.35);
-  filter: saturate(1.06);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 18px 36px rgba(107,58,27,0.28);
 }
 
-.popup-attachment-button:active {
-  transform: translateY(0) scale(0.997);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.35);
-}
-
+/* submit button styling */
 .popup-submit-button {
   background: linear-gradient(180deg, #4CAF50 0%, #2E7D32 60%, #1B5E20 100%);
   color: #ffffff;
   border: 1px solid rgba(200, 255, 220, 0.12);
-  text-shadow: 0 1px 0 rgba(0,0,0,0.45);
 }
-
 .popup-submit-button:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 14px 30px rgba(46,125,50,0.32);
-  filter: brightness(1.03);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 18px 36px rgba(46,125,50,0.22);
 }
 
-.popup-submit-button:active {
-  transform: translateY(0) scale(0.997);
-  box-shadow: 0 8px 18px rgba(0,0,0,0.28);
+/* focus-visible for keyboard users */
+.popup-attachment-button:focus-visible,
+.popup-submit-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 200, 120, 0.16), 0 12px 30px rgba(0,0,0,0.25);
 }
 
+/* maintain previous disabled state appearance */
 .popup-submit-button:disabled,
 .popup-attachment-button[aria-disabled="true"],
 .popup-attachment-button:disabled {
@@ -345,19 +334,10 @@
 
 /* small-screen adjustments */
 @media (max-width: 720px) {
+  .popup-question-area { padding-top: 28px; max-height: calc(100vh - 300px); }
+  .popup-question-content { width: 88%; margin: 18px auto 14px auto; }
   .popup-attachment-button,
-  .popup-submit-button {
-    width: 44%;
-    font-size: 1rem;
-    height: 56px;
-    --btn-radius: 14px;
-  }
-  .popup-attachment-button > .btn-icon,
-  .popup-submit-button > .btn-icon {
-    width: 22px;
-    height: 22px;
-    font-size: 0.85rem;
-  }
+  .popup-submit-button { width: 44%; padding: 12px 18px; height: 56px; font-size: 0.98rem; }
 }
 
 .challenge-status-indicator {

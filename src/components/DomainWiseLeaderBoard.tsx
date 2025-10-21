@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from "react";
 import Image from 'next/image'
-import data from '../../public/DomainWiseLeaderBoard.json';
+import data from '../../public/Data.json';
 
 type DomainItem = {
     Domain: string;
@@ -113,7 +113,7 @@ export function DomainWiseLeaderBoard() {
                 <>
                     <div ref={popupRef} className={`fixed top-1 right-5 bg-[url('/scroll.jpg')] shadow-2xl text-black p-3 w-[500px] h-[720px] bg-no-repeat z-[1000] rounded-lg transform transition-transform duration-500 ${click ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`} style={{ fontFamily: "'IM Fell English SC', serif" }}>
                         <p className="font-bold text-xl mx-25">The Plank — Domain Standings</p>
-                        <button className="absolute border-solid border-white border-2 w-7 h-7 rounded-[50%] p-0.5 top-1 right-2 text-white hover:text-white hover:bg-[rgba(255,0,0,0.5)] m-3" onClick={() => setClick(false)}>&times;</button>
+                        <button className="absolute border-solid border-white border-2 w-7 h-7 rounded-[50%] p-0.5 top-1 right-2 text-white hover:text-white hover:bg-[rgba(255,0,0,0.5)] m-3 cursor-pointer" onClick={() => setClick(false)}>&times;</button>
                         <div className="grid grid-cols-1 grid-rows-8">
                             {DomainWiseLeaderBoardData &&
                                 DomainWiseLeaderBoardData.slice(1).map((domain, index) => {

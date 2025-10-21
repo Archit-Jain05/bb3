@@ -1,0 +1,255 @@
+/* Pirate Login Page - Captivating Pirate Theme */
+
+.pirate-login-container {
+  background-color: #1a1a1a;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated background with ocean waves effect */
+.pirate-login-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(92, 51, 23, 0.4) 0%, rgba(139, 69, 19, 0.3) 50%, rgba(101, 67, 33, 0.4) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Pirate Title - Enhanced Animation */
+.pirate-title {
+  font-family: "Georgia", serif;
+  animation: pirateGlow 3s ease-in-out infinite;
+  letter-spacing: 0.08em;
+  font-weight: 900;
+}
+
+@keyframes pirateGlow {
+  0%, 100% {
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(217, 119, 6, 0.5);
+  }
+  50% {
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 30px rgba(217, 119, 6, 0.8), 0 0 40px rgba(255, 165, 0, 0.4);
+  }
+}
+
+/* Pirate Form Card - Wooden Texture */
+.pirate-form-card {
+  position: relative;
+  border-radius: 12px;
+  animation: formSlideIn 0.8s ease-out;
+}
+
+@keyframes formSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Pirate Input Fields - Enhanced Styling */
+.pirate-input {
+  font-family: "Georgia", serif;
+  transition: all 0.3s ease;
+  background-color: rgba(120, 53, 15, 0.6);
+}
+
+.pirate-input:focus {
+  background-color: rgba(120, 53, 15, 0.8);
+  box-shadow: 0 0 15px rgba(217, 119, 6, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.pirate-input::placeholder {
+  color: rgba(217, 119, 6, 0.7);
+  font-style: italic;
+}
+
+/* Pirate Button - Interactive */
+.pirate-button {
+  font-family: "Georgia", serif;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.pirate-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.pirate-button:hover::before {
+  left: 100%;
+}
+
+.pirate-button:hover {
+  transform: translateY(-3px);
+  letter-spacing: 0.15em;
+}
+
+.pirate-button:active {
+  transform: translateY(-1px);
+}
+
+/* Jack Sparrow Image - Floating Animation */
+.jack-sparrow-image {
+  animation: jackFloat 6s ease-in-out infinite;
+}
+
+@keyframes jackFloat {
+  0%, 100% {
+    transform: translateY(-50%) translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-55%) translateX(5px) rotate(1deg);
+  }
+  50% {
+    transform: translateY(-50%) translateX(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-45%) translateX(-5px) rotate(-1deg);
+  }
+}
+
+/* Parrot Icon - Floating Animation */
+.parrot-icon {
+  animation: parrotFloat 5s ease-in-out infinite;
+}
+
+@keyframes parrotFloat {
+  0%, 100% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) translateX(-10px) rotate(5deg);
+  }
+}
+
+/* Ship Icon - Drifting Animation */
+.ship-icon {
+  animation: shipDrift 6s ease-in-out infinite;
+}
+
+@keyframes shipDrift {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  50% {
+    transform: translateY(-15px) translateX(15px);
+  }
+}
+
+/* Wave Animation - Bottom */
+.wave-animation {
+  animation: waveFlow 15s linear infinite;
+}
+
+@keyframes waveFlow {
+  0% {
+    background-position: 0 center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .jack-sparrow-image {
+    display: none !important;
+  }
+
+  .pirate-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .pirate-form-card {
+    padding: 1.5rem;
+  }
+
+  .pirate-button {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+
+  .parrot-icon {
+    top: 10px;
+    left: 8px;
+    font-size: 1.5rem;
+  }
+
+  .ship-icon {
+    bottom: 16px;
+    right: 4px;
+    font-size: 2rem;
+  }
+}
+
+/* Decorative elements */
+.pirate-form-card::before {
+  content: "☠️";
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 1.5rem;
+  opacity: 0.4;
+}
+
+.pirate-form-card::after {
+  content: "⚓";
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  font-size: 1.5rem;
+  opacity: 0.4;
+}
+
+/* Text animation for "Ahoy, Matey!" - Fixed spacing */
+.pirate-title span {
+  display: inline-block;
+  animation: charReveal 0.5s ease-out forwards;
+}
+
+@keyframes charReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotateX(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+/* Ensure proper spacing for spaces in text */
+.pirate-title span[data-char=" "] {
+  min-width: 0.4em;
+  display: inline-block;
+}
+
+/* Glow effect on focus */
+.pirate-input:focus,
+.pirate-button:focus {
+  outline: none;
+}
+
+/* Smooth transitions */
+* {
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
