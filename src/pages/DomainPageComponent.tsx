@@ -101,7 +101,12 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
           >
             {/* 2. The Inner Div: Handles ANIMATION */}
             <motion.div
-              whileHover={{ scale: 1.1 }}
+             whileHover={{
+                scale: 1.1,
+                // Add a drop-shadow filter to create the glow effect.
+                // You can customize the color (rgba) and size (12px) of the glow.
+                filter: 'drop-shadow(0px 0px 20px rgba(255, 255, 180, 0.9))'
+              }}
               whileTap={{ scale: 0.95 }}
             >
               <Image 

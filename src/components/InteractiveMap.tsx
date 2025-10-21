@@ -22,13 +22,13 @@ interface MapPoint {
 
 
 const mapPoints: MapPoint[] = [
-    { id: 1, title: 'Kraken\'s Lair', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Crypto' },
-    { id: 2, title: 'Shipwreck Cove', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/challenge/shipwreck' },
-    { id: 3, title: 'Treasure Island', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/challenge/treasure' },
-    { id: 4, title: 'Mermaid Lagoon', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/challenge/mermaid' },
-    { id: 5, title: 'Volcano Peak', icon: '/map-assets/volcano.svg', position: { top: '35%', left: '14%' }, targetPage: '/challenge/volcano' },
-    { id: 6, title: 'Pirate Fort', icon: '/map-assets/fort.svg', position: { top: '10%', left: '30%' }, targetPage: '/challenge/fort' },
-    { id: 7, title: 'Skull Island', icon: '/map-assets/skull.svg', position: { top: '14%', left: '55%' }, targetPage: '/challenge/locker' },
+    { id: 1, title: 'Cryptography ', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Crypto' },
+    { id: 2, title: 'Steganography', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/Stego' },
+    { id: 3, title: 'Web Exploitation', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/Web' },
+    { id: 4, title: 'Open source intelligence (OSINT)', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/Osint' },
+    { id: 5, title: 'Reverse Engineering', icon: '/map-assets/volcano.svg', position: { top: '35%', left: '14%' }, targetPage: '/Reverse' },
+    { id: 6, title: 'Digital Forensics', icon: '/map-assets/fort.svg', position: { top: '10%', left: '30%' }, targetPage: '/Forensic' },
+    { id: 7, title: 'General', icon: '/map-assets/skull.svg', position: { top: '14%', left: '55%' }, targetPage: '/General' },
 ];
 
 // --- Component ---
