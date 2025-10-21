@@ -2,6 +2,7 @@
   "Crypto": [
     {
       "id": "crypto-1",
+      "domain": "Crypto",
       "title": "The Caesar Shift",
       "questionType": "text",
       "questionContent": "Gsv jfrxp yildm ulc qfnkh levi gsv ozab wlt.",
@@ -12,16 +13,12 @@
     },
     {
       "id": "crypto-2",
-      "title": "Binary Code",
-      "questionType": "text",
-      "questionContent": "01001000 01100101 01101100 01101100 01101111",
-      "maxTries": 3,
-      "attachment": null,
-      "correctAnswer": "Hello",
-      "status": "unsolved"
+      "domain": "Crypto",
+      "title": "Binary Code"
     },
     {
       "id": "crypto-3",
+      "domain": "Crypto",
       "title": "Pigpen Cipher",
       "questionType": "image",
       "questionContent": "/challenge-images/pigpen-cipher.png",
@@ -32,6 +29,7 @@
     },
     {
       "id": "crypto-4",
+      "domain": "Crypto",
       "title": "A1Z26",
       "questionType": "text",
       "questionContent": "8-5-12-12-15 23-15-18-12-4",
@@ -42,6 +40,7 @@
     },
     {
       "id": "crypto-5",
+      "domain": "Crypto",
       "title": "Vigenère's Key",
       "questionType": "text",
       "questionContent": "Lsmrgm qv kvvbw. Key: LEMON",
@@ -52,6 +51,7 @@
     },
     {
       "id": "crypto-6",
+      "domain": "Crypto",
       "title": "Base64 Encoding",
       "questionType": "text",
       "questionContent": "SmF2YVNjcmlwdCBpcyBmdW4h",
@@ -62,58 +62,58 @@
     }
   ],
   "Stego": [
-    { "id": "stego-1", "title": "Hidden in Plain Sight", "correctAnswer": "StegoAnswer1", "questionContent": "Find the message in the image.", "questionType": "image", "maxTries": 3, "attachment": "/stego-images/image1.png", "status": "unsolved" },
-    { "id": "stego-2", "title": "Audio Signal", "correctAnswer": "StegoAnswer2", "questionContent": "What does the spectogram say?", "questionType": "text", "maxTries": 3, "attachment": "/stego-audio/hidden.wav", "status": "unsolved" },
-    { "id": "stego-3", "title": "Least Significant Bit", "correctAnswer": "StegoAnswer3", "questionContent": "The answer is in the noise.", "questionType": "image", "maxTries": 3, "attachment": "/stego-images/image2.png", "status": "unsolved" },
-    { "id": "stego-4", "title": "Metadata Clue", "correctAnswer": "StegoAnswer4", "questionContent": "Check the file's properties.", "questionType": "text", "maxTries": 3, "attachment": "/stego-images/image3.jpg", "status": "unsolved" },
-    { "id": "stego-5", "title": "Text Hiding", "correctAnswer": "StegoAnswer5", "questionContent": "Look for invisible characters in the attached text file.", "questionType": "text", "maxTries": 3, "attachment": "/stego-text/hidden.txt", "status": "unsolved" },
-    { "id": "stego-6", "title": "Video Frame", "correctAnswer": "StegoAnswer6", "questionContent": "A single frame holds the key.", "questionType": "text", "maxTries": 3, "attachment": "/stego-video/secret.mp4", "status": "unsolved" }
+    { "id": "stego-1", "domain": "Stego", "title": "Hidden in Plain Sight", "correctAnswer": "StegoAnswer1", "questionContent": "Find the message in the image.", "questionType": "image", "maxTries": 3, "attachment": "/stego-images/image1.png", "status": "unsolved" },
+    { "id": "stego-2", "domain": "Stego", "title": "Audio Signal", "correctAnswer": "StegoAnswer2", "questionContent": "What does the spectogram say?", "questionType": "text", "maxTries": 3, "attachment": "/stego-audio/hidden.wav", "status": "unsolved" },
+    { "id": "stego-3", "domain": "Stego", "title": "Least Significant Bit", "correctAnswer": "StegoAnswer3", "questionContent": "The answer is in the noise.", "questionType": "image", "maxTries": 3, "attachment": "/stego-images/image2.png", "status": "unsolved" },
+    { "id": "stego-4", "domain": "Stego", "title": "Metadata Clue", "correctAnswer": "StegoAnswer4", "questionContent": "Check the file's properties.", "questionType": "text", "maxTries": 3, "attachment": "/stego-images/image3.jpg", "status": "unsolved" },
+    { "id": "stego-5", "domain": "Stego", "title": "Text Hiding", "correctAnswer": "StegoAnswer5", "questionContent": "Look for invisible characters in the attached text file.", "questionType": "text", "maxTries": 3, "attachment": "/stego-text/hidden.txt", "status": "unsolved" },
+    { "id": "stego-6", "domain": "Stego", "title": "Video Frame", "correctAnswer": "StegoAnswer6", "questionContent": "A single frame holds the key.", "questionType": "text", "maxTries": 3, "attachment": "/stego-video/secret.mp4", "status": "unsolved" }
   ],
   "Web": [
-    { "id": "web-1", "title": "Cookie Monster", "correctAnswer": "WebAnswer1", "questionContent": "Find the secret cookie.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "web-2", "title": "Source Code Secret", "correctAnswer": "WebAnswer2", "questionContent": "The answer is commented out.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "web-3", "title": "Robot Invasion", "correctAnswer": "WebAnswer3", "questionContent": "Check the robots.txt file for a hidden directory.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "web-4", "title": "Local Storage Loot", "correctAnswer": "WebAnswer4", "questionContent": "The flag is stored in your browser's local storage.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "web-5", "title": "Header Hunt", "correctAnswer": "WebAnswer5", "questionContent": "Inspect the network request headers for a custom flag.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" }
+    { "id": "web-1", "domain": "Web", "title": "Cookie Monster", "correctAnswer": "WebAnswer1", "questionContent": "Find the secret cookie.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "web-2", "domain": "Web", "title": "Source Code Secret", "correctAnswer": "WebAnswer2", "questionContent": "The answer is commented out.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "web-3", "domain": "Web", "title": "Robot Invasion", "correctAnswer": "WebAnswer3", "questionContent": "Check the robots.txt file for a hidden directory.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "web-4", "domain": "Web", "title": "Local Storage Loot", "correctAnswer": "WebAnswer4", "questionContent": "The flag is stored in your browser's local storage.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "web-5", "domain": "Web", "title": "Header Hunt", "correctAnswer": "WebAnswer5", "questionContent": "Inspect the network request headers for a custom flag.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" }
   ],
   "Osint": [
-    { "id": "osint-1", "title": "Geo Guesser", "correctAnswer": "Paris", "questionContent": "Where was this photo taken?", "questionType": "image", "maxTries": 3, "attachment": "/osint-images/eiffel.jpg", "status": "unsolved" },
-    { "id": "osint-2", "title": "Social Sleuth", "correctAnswer": "johnsmith123", "questionContent": "Find the twitter handle of the person in the photo.", "questionType": "image", "maxTries": 3, "attachment": "/osint-images/person.jpg", "status": "unsolved" },
-    { "id": "osint-3", "title": "Wayback Machine", "correctAnswer": "Blue Logo", "questionContent": "What color was the company's logo in 2010?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "osint-4", "title": "EXIF Data", "correctAnswer": "Canon", "questionContent": "What brand of camera was used to take the attached photo?", "questionType": "text", "maxTries": 3, "attachment": "/osint-images/camera.jpg", "status": "unsolved" },
-    { "id": "osint-5", "title": "Domain Digger", "correctAnswer": "John Doe", "questionContent": "Who registered the domain example.com?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "osint-6", "title": "Code Repository", "correctAnswer": "API_KEY_123", "questionContent": "Find the leaked API key in the public github repo.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" }
+    { "id": "osint-1", "domain": "Osint", "title": "Geo Guesser", "correctAnswer": "Paris", "questionContent": "Where was this photo taken?", "questionType": "image", "maxTries": 3, "attachment": "/osint-images/eiffel.jpg", "status": "unsolved" },
+    { "id": "osint-2", "domain": "Osint", "title": "Social Sleuth", "correctAnswer": "johnsmith123", "questionContent": "Find the twitter handle of the person in the photo.", "questionType": "image", "maxTries": 3, "attachment": "/osint-images/person.jpg", "status": "unsolved" },
+    { "id": "osint-3", "domain": "Osint", "title": "Wayback Machine", "correctAnswer": "Blue Logo", "questionContent": "What color was the company's logo in 2010?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "osint-4", "domain": "Osint", "title": "EXIF Data", "correctAnswer": "Canon", "questionContent": "What brand of camera was used to take the attached photo?", "questionType": "text", "maxTries": 3, "attachment": "/osint-images/camera.jpg", "status": "unsolved" },
+    { "id": "osint-5", "domain": "Osint", "title": "Domain Digger", "correctAnswer": "John Doe", "questionContent": "Who registered the domain example.com?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "osint-6", "domain": "Osint", "title": "Code Repository", "correctAnswer": "API_KEY_123", "questionContent": "Find the leaked API key in the public github repo.", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" }
   ],
   "Reverse": [
-    { "id": "reverse-1", "title": "Simple Assembly", "correctAnswer": "ReverseAnswer1", "questionContent": "What is the final value in the EAX register?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
-    { "id": "reverse-2", "title": "String Theory", "correctAnswer": "ReverseAnswer2", "questionContent": "Find the hidden flag string in the binary.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/a.out", "status": "unsolved" },
-    { "id": "reverse-3", "title": "Password Check", "correctAnswer": "ReverseAnswer3", "questionContent": "Reverse the logic to find the correct password.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/check.exe", "status": "unsolved" },
-    { "id": "reverse-4", "title": "Decompile Me", "correctAnswer": "ReverseAnswer4", "questionContent": "Decompile the Java class and find the secret.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/Secret.class", "status": "unsolved" },
-    { "id": "reverse-5", "title": "Packed Logic", "correctAnswer": "ReverseAnswer5", "questionContent": "Unpack the executable and find the original entry point.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/packed.exe", "status": "unsolved" }
+    { "id": "reverse-1", "domain": "Reverse", "title": "Simple Assembly", "correctAnswer": "ReverseAnswer1", "questionContent": "What is the final value in the EAX register?", "questionType": "text", "maxTries": 3, "attachment": null, "status": "unsolved" },
+    { "id": "reverse-2", "domain": "Reverse", "title": "String Theory", "correctAnswer": "ReverseAnswer2", "questionContent": "Find the hidden flag string in the binary.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/a.out", "status": "unsolved" },
+    { "id": "reverse-3", "domain": "Reverse", "title": "Password Check", "correctAnswer": "ReverseAnswer3", "questionContent": "Reverse the logic to find the correct password.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/check.exe", "status": "unsolved" },
+    { "id": "reverse-4", "domain": "Reverse", "title": "Decompile Me", "correctAnswer": "ReverseAnswer4", "questionContent": "Decompile the Java class and find the secret.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/Secret.class", "status": "unsolved" },
+    { "id": "reverse-5", "domain": "Reverse", "title": "Packed Logic", "correctAnswer": "ReverseAnswer5", "questionContent": "Unpack the executable and find the original entry point.", "questionType": "text", "maxTries": 3, "attachment": "/reverse-files/packed.exe", "status": "unsolved" }
   ],
   "Forensic": [
-    { "id": "forensic-1", "title": "Deleted Files", "correctAnswer": "ForensicAnswer1", "questionContent": "Recover the deleted file from the disk image.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/disk.img", "status": "unsolved" },
-    { "id": "forensic-2", "title": "Network Traffic", "correctAnswer": "ForensicAnswer2", "questionContent": "Analyze the PCAP file and find the attacker's IP.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/traffic.pcap", "status": "unsolved" },
-    { "id": "forensic-3", "title": "Memory Dump", "correctAnswer": "ForensicAnswer3", "questionContent": "Find the password in the memory dump.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/memdump.raw", "status": "unsolved" },
-    { "id": "forensic-4", "title": "Registry Keys", "correctAnswer": "ForensicAnswer4", "questionContent": "What program was last run by the user?", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/NTUSER.DAT", "status": "unsolved" },
-    { "id": "forensic-5", "title": "Log Analysis", "correctAnswer": "ForensicAnswer5", "questionContent": "Find the timestamp of the unauthorized login.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/auth.log", "status": "unsolved" },
-    { "id": "forensic-6", "title": "File Signature", "correctAnswer": "ForensicAnswer6", "questionContent": "What is the true file type of the attached file?", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/unknown.dat", "status": "unsolved" }
+    { "id": "forensic-1", "domain": "Forensic", "title": "Deleted Files", "correctAnswer": "ForensicAnswer1", "questionContent": "Recover the deleted file from the disk image.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/disk.img", "status": "unsolved" },
+    { "id": "forensic-2", "domain": "Forensic", "title": "Network Traffic", "correctAnswer": "ForensicAnswer2", "questionContent": "Analyze the PCAP file and find the attacker's IP.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/traffic.pcap", "status": "unsolved" },
+    { "id": "forensic-3", "domain": "Forensic", "title": "Memory Dump", "correctAnswer": "ForensicAnswer3", "questionContent": "Find the password in the memory dump.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/memdump.raw", "status": "unsolved" },
+    { "id": "forensic-4", "domain": "Forensic", "title": "Registry Keys", "correctAnswer": "ForensicAnswer4", "questionContent": "What program was last run by the user?", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/NTUSER.DAT", "status": "unsolved" },
+    { "id": "forensic-5", "domain": "Forensic", "title": "Log Analysis", "correctAnswer": "ForensicAnswer5", "questionContent": "Find the timestamp of the unauthorized login.", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/auth.log", "status": "unsolved" },
+    { "id": "forensic-6", "domain": "Forensic", "title": "File Signature", "correctAnswer": "ForensicAnswer6", "questionContent": "What is the true file type of the attached file?", "questionType": "text", "maxTries": 3, "attachment": "/forensic-files/unknown.dat", "status": "unsolved" }
   ],
   "General": [
-    { "id": "general-1", "title": "Trivia Time 1", "correctAnswer": "GeneralAnswer1", "questionContent": "What is the capital of Australia?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-2", "title": "Trivia Time 2", "correctAnswer": "GeneralAnswer2", "questionContent": "Who wrote 'To Kill a Mockingbird'?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-3", "title": "Trivia Time 3", "correctAnswer": "GeneralAnswer3", "questionContent": "What is the boiling point of water in Celsius?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-4", "title": "Trivia Time 4", "correctAnswer": "GeneralAnswer4", "questionContent": "Which planet is known as the Red Planet?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-5", "title": "Trivia Time 5", "correctAnswer": "GeneralAnswer5", "questionContent": "Who painted the Mona Lisa?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-6", "title": "Trivia Time 6", "correctAnswer": "GeneralAnswer6", "questionContent": "What is the largest mammal in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-7", "title": "Trivia Time 7", "correctAnswer": "GeneralAnswer7", "questionContent": "In which year did the Titanic sink?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-8", "title": "Trivia Time 8", "correctAnswer": "GeneralAnswer8", "questionContent": "What is the main ingredient in guacamole?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-9", "title": "Trivia Time 9", "correctAnswer": "GeneralAnswer9", "questionContent": "Who is the first person to walk on the moon?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-10", "title": "Trivia Time 10", "correctAnswer": "GeneralAnswer10", "questionContent": "What is the currency of Japan?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-11", "title": "Trivia Time 11", "correctAnswer": "GeneralAnswer11", "questionContent": "How many continents are there?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-12", "title": "Trivia Time 12", "correctAnswer": "GeneralAnswer12", "questionContent": "What is the hardest natural substance on Earth?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-13", "title": "Trivia Time 13", "correctAnswer": "GeneralAnswer13", "questionContent": "Who discovered penicillin?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-14", "title": "Trivia Time 14", "correctAnswer": "GeneralAnswer14", "questionContent": "Which is the longest river in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
-    { "id": "general-15", "title": "Trivia Time 15", "correctAnswer": "GeneralAnswer15", "questionContent": "What is the smallest country in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" }
+    { "id": "general-1", "domain": "General", "title": "Trivia Time 1", "correctAnswer": "GeneralAnswer1", "questionContent": "What is the capital of Australia?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-2", "domain": "General", "title": "Trivia Time 2", "correctAnswer": "GeneralAnswer2", "questionContent": "Who wrote 'To Kill a Mockingbird'?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-3", "domain": "General", "title": "Trivia Time 3", "correctAnswer": "GeneralAnswer3", "questionContent": "What is the boiling point of water in Celsius?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-4", "domain": "General", "title": "Trivia Time 4", "correctAnswer": "GeneralAnswer4", "questionContent": "Which planet is known as the Red Planet?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-5", "domain": "General", "title": "Trivia Time 5", "correctAnswer": "GeneralAnswer5", "questionContent": "Who painted the Mona Lisa?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-6", "domain": "General", "title": "Trivia Time 6", "correctAnswer": "GeneralAnswer6", "questionContent": "What is the largest mammal in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-7", "domain": "General", "title": "Trivia Time 7", "correctAnswer": "GeneralAnswer7", "questionContent": "In which year did the Titanic sink?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-8", "domain": "General", "title": "Trivia Time 8", "correctAnswer": "GeneralAnswer8", "questionContent": "What is the main ingredient in guacamole?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-9", "domain": "General", "title": "Trivia Time 9", "correctAnswer": "GeneralAnswer9", "questionContent": "Who is the first person to walk on the moon?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-10", "domain": "General", "title": "Trivia Time 10", "correctAnswer": "GeneralAnswer10", "questionContent": "What is the currency of Japan?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-11", "domain": "General", "title": "Trivia Time 11", "correctAnswer": "GeneralAnswer11", "questionContent": "How many continents are there?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-12", "domain": "General", "title": "Trivia Time 12", "correctAnswer": "GeneralAnswer12", "questionContent": "What is the hardest natural substance on Earth?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-13", "domain": "General", "title": "Trivia Time 13", "correctAnswer": "GeneralAnswer13", "questionContent": "Who discovered penicillin?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-14", "domain": "General", "title": "Trivia Time 14", "correctAnswer": "GeneralAnswer14", "questionContent": "Which is the longest river in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" },
+    { "id": "general-15", "domain": "General", "title": "Trivia Time 15", "correctAnswer": "GeneralAnswer15", "questionContent": "What is the smallest country in the world?", "questionType": "text", "maxTries": 1, "attachment": null, "status": "unsolved" }
   ]
 }
