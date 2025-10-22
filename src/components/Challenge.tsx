@@ -23,14 +23,14 @@ interface ChallengeProps {
 }
 
 const AnchorIcon: FC = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24" fill="currentColor" className="w-5 h-5 mr-2">
-        <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6.546l-1.01-1.01a.75.75 0 0 0-1.06 1.06l2.5 2.5a.75.75 0 0 0 1.06 0l2.5-2.5a.75.75 0 1 0-1.06-1.06l-1.01 1.01V6Z" clipRule="evenodd" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 mr-2">
+      <path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM5.03 5.03a.75.75 0 010 1.06l-1.06 1.06a.75.75 0 01-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zM14.97 5.03a.75.75 0 011.06 1.06l-1.06 1.06a.75.75 0 01-1.06-1.06l1.06-1.06a.75.75 0 010-1.06zM10 12.5a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 12.5zM3.5 10a.75.75 0 00-1.5 0v1.5a.75.75 0 001.5 0v-1.5zM16.5 10a.75.75 0 00-1.5 0v1.5a.75.75 0 001.5 0v-1.5zM10 5.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM10 7a3 3 0 100 6 3 3 0 000-6z" />
     </svg>
 );
 
 const popupVariants = {
-  hidden: { opacity: 0, scale: 0.85, y: 40, transition: { duration: 0.2 }},
-  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3 }}
+  hidden: { opacity: 0, scale: 0.9, transition: { duration: 0.2 }},
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.3 }}
 };
 
 const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpdate }) => {
@@ -47,7 +47,6 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
   const handleSubmit = () => {
     if (triesLeft > 0 && challenge.status !== 'solved') {
       const isCorrect = answer.trim().toLowerCase() === challenge.correctAnswer.toLowerCase();
-
       if (isCorrect) {
         const updatedChallenge = { ...challenge, status: 'solved' as const };
         setChallenge(updatedChallenge);
@@ -59,9 +58,9 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
   };
   
   const getTriesCounterClass = () => {
-    if (triesLeft === 0) return 'text-red-700';
-    if (triesLeft < challenge.maxTries) return 'text-yellow-700';
-    return 'text-green-700';
+    if (triesLeft === 0) return 'text-red-600';
+    if (triesLeft < challenge.maxTries) return 'text-yellow-500';
+    return 'text-green-800'; 
   };
 
   const isChallengeSolved = challenge.status === 'solved';
@@ -69,87 +68,85 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
   return (
     <>
       <style>{`
-        .challenge-content-scroll {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .challenge-content-scroll::-webkit-scrollbar {
-          display: none;
-        }
+        .challenge-content-scroll::-webkit-scrollbar { display: none; }
+        .challenge-content-scroll { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
       
       <div className="relative">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20">
-          <Image src="/sbone.svg" alt="Skull Icon" width={100} height={100} className="drop-shadow-lg" />
+          <Image src="/sbone.svg" alt="Skull Icon" width={80} height={80} className="drop-shadow-lg" />
         </div>
 
+        {/* --- !!! FIX APPLIED HERE: Using CSS Grid for a fixed layout !!! --- */}
         <motion.div
-          className="w-full max-w-4xl bg-amber-50/90 backdrop-blur-sm rounded-lg shadow-2xl shadow-black/50 border-4 border-yellow-900/60 p-6 sm:p-10 relative z-10 flex flex-col max-h-[90vh]"
+          // 1. Define the grid layout: header (auto), content (1fr - takes up space), footer (auto)
+          className="w-[90vw] max-w-5xl h-[85vh] bg-[#F3EADF] rounded-lg shadow-2xl shadow-black/50 border-2 border-[#785A28] p-6 sm:p-10 relative z-10 grid grid-rows-[auto_1fr_auto]"
           variants={popupVariants}
           initial="hidden"
           animate="visible"
           exit="hidden"
         >
-          <div className="absolute -top-2 -left-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
-          <div className="absolute -bottom-2 -right-2 w-16 h-16 bg-yellow-900/60" style={{clipPath: 'polygon(100% 100%, 0 100%, 100% 0)'}}></div>
-          <button className="absolute top-1 right-1.5 bg-none border-none text-4xl text-amber-900/80 cursor-pointer transition-transform hover:scale-125 z-30" onClick={onClose}>&times;</button>
+          <div className="absolute -top-2 -left-2 w-12 h-12 bg-[#785A28]" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
+          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-[#785A28]" style={{clipPath: 'polygon(100% 100%, 0 100%, 100% 0)'}}></div>
+          <button className="absolute top-4 right-5 bg-none border-none text-2xl text-[#785A28] cursor-pointer transition-transform hover:scale-125 z-30" onClick={onClose}>&times;</button>
 
-          {/* --- MODAL HEADER (Fixed) --- */}
-          <div className="text-center mb-4 pt-12">
-            <h1 className="text-4xl sm:text-5xl text-amber-900/80 font-pirata tracking-wider">{challenge.title}</h1>
+          {/* --- MODAL HEADER (Grid Row 1) --- */}
+          <div className="text-center pt-8">
+            <h1 className="text-4xl sm:text-5xl text-[#5C4033] font-pirata tracking-wider">{challenge.title}</h1>
             {isChallengeSolved ? (
-              <p className="font-im-fell text-lg sm:text-2xl font-bold text-green-600 mt-2 tracking-widest">SOLVED</p>
+              <p className="font-im-fell text-lg sm:text-xl font-bold text-green-600 mt-2 tracking-widest">SOLVED</p>
             ) : (
-              <p className={`font-im-fell text-lg sm:text-xl font-bold ${getTriesCounterClass()}`}>Attempts Left: {triesLeft}/{challenge.maxTries}</p>
+              <p className={`font-im-fell text-base sm:text-lg font-bold tracking-widest ${getTriesCounterClass()}`}>ATTEMPTS LEFT: {triesLeft}/{challenge.maxTries}</p>
             )}
+            <div className="my-4 border-t-2 border-dashed border-[#C8BBA5]"></div>
           </div>
           
-          <div className="my-6 border-t-2 border-dashed border-amber-800/30"></div>
-          
-          {/* --- SCROLLABLE CONTENT (Only Domain and Question) --- */}
-          <div className="flex-1 overflow-y-auto pr-4 -mr-4 challenge-content-scroll"> 
+          {/* --- SCROLLABLE CONTENT (Grid Row 2) --- */}
+          {/* 2. Added `min-h-0` to prevent grid blowout and `flex flex-col` for internal alignment */}
+          <div className="overflow-y-auto min-h-0 challenge-content-scroll flex flex-col"> 
             {challenge.domain && (
-              <div className="mb-6">
-                <div className="w-full bg-amber-900/5 rounded-md px-4 py-4 text-amber-900 min-h-[60px] flex items-center justify-center text-2xl font-bold font-im-fell">
+              <div className="mb-4">
+                <div className="w-full bg-[#EBE2D3] rounded-md px-4 py-3 text-[#5C4033] flex items-center justify-center text-lg font-bold font-im-fell">
                   {challenge.domain}
                 </div>
               </div>
             )}
             
-            <div className="mb-6">
+            {/* 3. The question container now fills the fixed height of this grid area */}
+            <div className="w-full bg-transparent rounded-md p-4 text-[#6B4F43] text-left text-lg border-2 border-[#C8BBA5] border-dashed flex-1">
               {challenge.questionType === 'text' ? (
-                <div className="w-full bg-transparent rounded-md p-4 text-amber-900/90 min-h-[100px] text-center italic text-xl border-2 border-amber-800/20 border-dashed">{challenge.questionContent}</div>
+                <p>{challenge.questionContent}</p>
               ) : (
-                <div className="w-full flex justify-center p-4 border-2 border-amber-800/20 border-dashed rounded-md">
-                  <Image src={challenge.questionContent} alt="Challenge Image" width={400} height={300} className="question-image rounded-md" />
+                <div className="flex justify-center items-center h-full">
+                  <Image src={challenge.questionContent} alt="Challenge Image" width={400} height={300} className="question-image rounded-md object-contain" />
                 </div>
               )}
             </div>
           </div>
 
-          {/* --- MODAL FOOTER (Fixed: Contains Input and Buttons) --- */}
-          <div className="mt-6">
+          {/* --- MODAL FOOTER (Grid Row 3) --- */}
+          <div className="pt-4">
             <div className="mb-4">
               <input
                 type="text"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
                 placeholder={isChallengeSolved ? "This quest is complete!" : "Chart yer course here, matey..."}
-                className="w-full h-[60px] bg-amber-900/5 border-2 border-amber-800/30 rounded-md px-4 text-amber-900 placeholder-amber-800/40 focus:outline-none focus:ring-2 focus:ring-amber-700 focus:border-amber-700 transition-all duration-300 font-serif text-lg shadow-inner shadow-black/10 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full h-[50px] bg-[#EBE2D3] border-2 border-[#C8BBA5] rounded-md px-4 text-[#5C4033] placeholder-[#A48A7B] focus:outline-none focus:ring-2 focus:ring-[#785A28] focus:border-[#785A28] transition-all duration-300 font-serif text-lg"
                 disabled={isChallengeSolved}
               />
             </div>
             
             <div className="flex flex-col sm:flex-row gap-4">
               {challenge.attachment && (
-                <a href={challenge.attachment} download className="flex-1 flex items-center justify-center bg-transparent hover:bg-amber-800/10 border-2 border-amber-800/50 text-amber-900 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-md hover:shadow-lg shadow-black/20">
+                <a href={challenge.attachment} download className="flex-1 flex items-center justify-center bg-[#EBE2D3] hover:bg-[#DCD0BB] border-2 border-[#C8BBA5] text-[#5C4033] font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-sm">
                   <AnchorIcon /> Attach Map
                 </a>
               )}
               <button 
                 onClick={handleSubmit} 
                 disabled={triesLeft === 0 || isChallengeSolved} 
-                className="flex-1 bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-700 hover:to-amber-600 border-2 border-amber-900/50 text-amber-50 font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 shadow-lg hover:shadow-xl shadow-black/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 bg-[#8C5A2B] hover:bg-[#785A28] border-2 border-[#5C4033]/50 text-white font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isChallengeSolved ? "Quest Complete" : "Send the Crow"}
               </button>
