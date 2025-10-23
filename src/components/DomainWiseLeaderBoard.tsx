@@ -108,35 +108,14 @@ export function DomainWiseLeaderBoard() {
 
     return (
         <>
-            {!click && <>
-                <div className="fixed top-1 right-5 z-[9] cursor-pointer w-[340px] h-[130px] bg-no-repeat bg-center bg-cover" onClick={() => setClick(!click)} style={{ fontFamily: "'IM Fell English SC', serif" }}>
-                    <div className="mx-12 mt-6">
-                        <div className="bg-[url('/team1.svg')] bg-cover bg-center w-70 transform transition-transform duration-200 hover:scale-105">
-                            <p className="text-blue font-bold mx-12 text-4xl transform transition-transform text-white duration-200 hover:scale-105">{TeamName}</p>
-                        </div>
-                        <div className="fixed top-19 right-10 w-[300px] h-6 bg-gray-400 rounded-lg shadow-2xl z-[1000] transform transition-transform duration-200 hover:scale-105" style={{ fontFamily: "'IM Fell English SC', serif" }}>
-                            <div
-                                className={`h-6 rounded-lg absolute top-0 left-0 transition-all duration-700 ease-out`}
-                                style={{
-                                    width: mounted ? `${DomainWiseLeaderBoardData[0].Topper / DomainWiseLeaderBoardData[0].total * 100}%` : '0%',
-                                    backgroundColor: colorMap[DomainWiseLeaderBoardData[0].color]?.light || '#e5e7eb'
-                                }}
-                            ></div>
-                            <div
-                                className={`h-6 rounded-lg absolute flex justify-end top-0 left-0 transition-all duration-700 ease-out z-10`}
-                                style={{
-                                    width: mounted ? `${DomainWiseLeaderBoardData[0].Individual / DomainWiseLeaderBoardData[0].total * 100}%` : '0%',
-                                    backgroundColor: colorMap[DomainWiseLeaderBoardData[0].color]?.dark || '#f59e0b'
-                                }}
-                            ></div>
-                            {DomainWiseLeaderBoardData[0].icon && (
-                                <div style={{ position: 'absolute', left: `${percent(DomainWiseLeaderBoardData[0].Individual, DomainWiseLeaderBoardData[0].total)}%`, top: '30%', transform: 'translate(-50%,-50%)', zIndex: 11 }}>
-                                    <Image src={DomainWiseLeaderBoardData[0].icon.startsWith('/') ? DomainWiseLeaderBoardData[0].icon : `/${DomainWiseLeaderBoardData[0].icon}`} alt={`${DomainWiseLeaderBoardData[0].Domain} icon`} width={50} height={50} />
-                                </div>
-                            )}
-                        </div>
-                        {/*<p className="text-blue font-bold text-2xl mt-10">Your Score: {DomainWiseLeaderBoardData[0].Individual}</p>*/}
-                    </div>
+            {!click && (
+            <div
+                className="fixed top-2 right-5 z-[1000] cursor-pointer w-[340px]"
+                onClick={() => setClick(!click)}
+                style={{ fontFamily: "'IM Fell English SC', serif" }}
+            >
+                <div className="bg-[url('/team1.svg')] bg-cover bg-center rounded-lg transform transition-transform duration-200 hover:scale-105">
+                    <p className="text-white font-bold text-3xl text-center py-4 uppercase">{TeamName}</p>
                 </div>
 
                 <div className="mt-4 relative w-full h-6">

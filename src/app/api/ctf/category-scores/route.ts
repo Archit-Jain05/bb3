@@ -1,15 +1,7 @@
-// src/app/api/ctf/category-scores/route.ts
-
 import { NextResponse } from 'next/server';
+import { getCache, setCache } from '@/lib/apiCache';
 
-// --- Server-Side Cache (remains the same) ---
-const cache = {
-    data: null as any,
-    lastFetch: 0,
-};
-const CACHE_DURATION_MS = 5 * 60 * 1000;
-
-// Helper function (remains the same)
+// Helper function to calculate scores for a single team's solves
 const calculateCategoryScores = (solves: any[], challengeMap: Map<number, any>) => {
     const scores: { [key: string]: number } = {};
     for (const solve of solves || []) {
@@ -22,12 +14,27 @@ const calculateCategoryScores = (solves: any[], challengeMap: Map<number, any>) 
     return scores;
 };
 
-export async function GET(request: Request) {
-    const now = Date.now();
-    if (cache.data && (now - cache.lastFetch < CACHE_DURATION_MS)) {
-        return NextResponse.json(cache.data);
-    }
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+const ONE_MINUTE_MS = 60 * 1000;
 
+// This async function fetches data from the cache or the network
+async function fetchAndCache(key: string, url: string, ttl: number, options: RequestInit = {}) {
+    let data = getCache(key, ttl);
+    if (data) {
+        return data;
+    }
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        // Return null or throw an error if the fetch failed, so Promise.all doesn't crash
+        return null;
+    }
+    data = await response.json();
+    setCache(key, data);
+    return data;
+}
+
+
+export async function GET(request: Request) {
     const baseUrl = process.env.CTFD_BASE_URL;
     const cookie = request.headers.get('cookie');
 
@@ -36,49 +43,40 @@ export async function GET(request: Request) {
     }
 
     try {
-        // --- CHANGE #1: Fetch from the "/solves" endpoint for your team ---
-        const [challengesRes, scoreboardRes, myTeamSolvesRes] = await Promise.all([
-            fetch(`${baseUrl}/api/v1/challenges`, { headers: { cookie }, redirect: 'manual' }),
-            fetch(`${baseUrl}/api/v1/scoreboard`),
-            fetch(`${baseUrl}/api/v1/teams/me/solves`, { headers: { cookie }, redirect: 'manual' }),
+        const sessionValue = cookie.split(';').find(c => c.trim().startsWith('session=')) || 'default-session';
+
+        // 1. Fetch initial data using our new caching function
+        const [challengesData, scoreboardData, myTeamSolvesData] = await Promise.all([
+            fetchAndCache('challenges', `${baseUrl}/api/v1/challenges`, FIVE_MINUTES_MS, { headers: { cookie }, redirect: 'manual' }),
+            fetchAndCache('scoreboard', `${baseUrl}/api/v1/scoreboard`, FIVE_MINUTES_MS),
+            fetchAndCache(`my-team-solves-${sessionValue}`, `${baseUrl}/api/v1/teams/me/solves`, ONE_MINUTE_MS, { headers: { cookie }, redirect: 'manual' })
         ]);
 
-        if (!challengesRes.ok || !scoreboardRes.ok || !myTeamSolvesRes.ok) {
-            throw new Error('Failed to fetch initial CTFd data');
+        if (!challengesData || !scoreboardData || !myTeamSolvesData) {
+            throw new Error('Failed to fetch critical initial data from CTFd');
         }
 
-        const challengesData = await challengesRes.json();
-        const scoreboardData = await scoreboardRes.json();
-        const myTeamSolvesData = await myTeamSolvesRes.json();
-        
         const challengeMap: Map<number, any> = new Map(challengesData.data.map((chal: any) => [chal.id, chal]));
-
+        
+        // 2. Calculate category totals
         const categoryTotals = challengesData.data.reduce((acc: Record<string, number>, chal: any) => {
             acc[chal.category] = (acc[chal.category] || 0) + chal.value;
             return acc;
         }, {});
         
-        // Use the new solves data directly
         const myCategoryScores = calculateCategoryScores(myTeamSolvesData.data, challengeMap);
 
         const allTeamIds = scoreboardData.data
             .filter((team: any) => team.account_id)
             .map((team: any) => team.account_id);
 
-        // --- CHANGE #2: Fetch from the "/solves" endpoint for ALL teams ---
-        const allTeamPromises = allTeamIds.map((id: number) =>
-            fetch(`${baseUrl}/api/v1/teams/${id}/solves`, { redirect: 'manual' })
+        // 3. Fetch all team solves, utilizing the cache for each one
+        const allTeamSolvesPromises = allTeamIds.map((id: number) =>
+            fetchAndCache(`team-solves-${id}`, `${baseUrl}/api/v1/teams/${id}/solves`, FIVE_MINUTES_MS, { redirect: 'manual' })
         );
-        const allTeamResponses = await Promise.all(allTeamPromises);
-        
-        const allTeamSolves = await Promise.all(
-            allTeamResponses
-                .filter(res => res.ok)
-                .map(res => res.json())
-        );
+        const allTeamSolves = (await Promise.all(allTeamSolvesPromises)).filter(Boolean); // Filter out any nulls from failed fetches
 
         const domainTopperScores: { [key: string]: number } = {};
-        // --- CHANGE #3: Process the array of solve lists ---
         for (const teamSolves of allTeamSolves) {
             const teamScores = calculateCategoryScores(teamSolves.data, challengeMap);
             for (const category in teamScores) {
@@ -96,18 +94,13 @@ export async function GET(request: Request) {
         ]);
 
         const finalData = Array.from(allCategories).map(category => ({
-            category: category,
-            myTeamScore: myCategoryScores[category] || 0,
-            domainTopperScore: domainTopperScores[category] || 0,
-            categoryTotalScore: categoryTotals[category] || 0,
+            category: category as string,
+            myTeamScore: myCategoryScores[category as string] || 0,
+            domainTopperScore: domainTopperScores[category as string] || 0,
+            categoryTotalScore: categoryTotals[category as string] || 0,
         }));
 
-        const responsePayload = { data: finalData };
-        
-        cache.data = responsePayload;
-        cache.lastFetch = now;
-        
-        return NextResponse.json(responsePayload);
+        return NextResponse.json({ data: finalData });
 
     } catch (error) {
         console.error('API Error in /category-scores:', error);

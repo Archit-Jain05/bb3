@@ -1,22 +1,19 @@
-// src/app/api/ctf/scoreboard/route.ts
-
 import { NextResponse } from 'next/server';
+import { getCache, setCache } from '@/lib/apiCache'; // 1. Import the new cache functions
 
-const cache = {
-    data: null as any, 
-    lastFetch: 0,
-};
-
-const CACHE_DURATION_MS = 10 * 60 * 1000;
+// Define a unique key for this endpoint and a "Time to Live" (TTL) for the cache.
+const CACHE_KEY = 'scoreboard';
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 export async function GET() {
-    const now = Date.now();
-
-    // 1. Check if the cache is still fresh
-    if (cache.data && (now - cache.lastFetch < CACHE_DURATION_MS)) {
-        return NextResponse.json(cache.data); // Return cached data
+    // 2. Check the central cache first.
+    const cachedData = getCache(CACHE_KEY, CACHE_TTL_MS);
+    if (cachedData) {
+        // If we find fresh data in the cache, return it immediately.
+        return NextResponse.json(cachedData);
     }
 
+    // --- If not in cache, proceed to fetch from the CTFd backend ---
     const baseUrl = process.env.CTFD_BASE_URL;
     try {
         const response = await fetch(`${baseUrl}/api/v1/scoreboard`);
@@ -25,12 +22,12 @@ export async function GET() {
         }
         const freshData = await response.json();
 
-        cache.data = freshData;
-        cache.lastFetch = now;
+        // 3. Store the newly fetched data in our central cache.
+        setCache(CACHE_KEY, freshData);
 
         return NextResponse.json(freshData);
     } catch (error) {
-        console.error(error);
+        console.error("Scoreboard API Error:", error);
         return NextResponse.json({ error: 'Could not fetch scoreboard.' }, { status: 502 });
     }
 }

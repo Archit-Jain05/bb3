@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import gsap from "gsap";
 
 interface Cloud {
@@ -91,69 +92,6 @@ const CloudTransition: React.FC<CloudTransitionProps> = ({ onComplete }) => {
             opacity: cloud.opacity,
             filter: "blur(1px)",
             willChange: "transform, opacity",
-          }}
-          loading="eager"
-        />
-      ))}
-    </div>
-  );
-};
-
-interface CloudFlyInProps {
-  onComplete?: () => void;
-}
-
-export const CloudFlyIn: React.FC<CloudFlyInProps> = ({ onComplete }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const NUM_CLOUDS = 18; // Even number so half can come from each side
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-export const Homess: React.FC = () => {
-  const router = useRouter();
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
-    // Half from left, half from right
-    clouds.forEach((cloud, i) => {
-      const fromLeft = i < clouds.length / 2;
-      gsap.set(cloud, {
-        x: fromLeft ? -screenW : screenW,
-        y: gsap.utils.random(-100, 100),
-        opacity: 0.6,
-        scale: gsap.utils.random(2.5, 3),
-      });
-    });
-
-    const tl = gsap.timeline({
-      onComplete,
-      defaults: { ease: "power2.out" },
-    });
-
-    // Animate all clouds flying *into* the center
-    tl.to(clouds, {
-      x: 0,
-      opacity: 1,
-      duration: 1,
-      stagger: 0.05,
-    });
-
-    return () => gsap.killTweensOf(clouds);
-  }, [onComplete]);
-
-  return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black text-white">
-      <button
-        onClick={handleClick}
-        className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded relative"
-      >
-        Go to Page
-      </button>
-
-      {isTransitioning && (
-        <CloudTransition
-          onComplete={() => {
-            router.push("/destination");
           }}
           loading="eager"
         />

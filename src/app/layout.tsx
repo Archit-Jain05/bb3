@@ -6,8 +6,8 @@ import { AuthProvider } from "@/lib/auth-context";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Interactive Scene",
-  description: "A 3D interactive scene with moving water",
+  title: "BreachBytes 3.0",
+  description: "A 10 hours CTF Event",
 };
 
 export default function RootLayout({

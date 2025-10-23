@@ -144,8 +144,10 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
         skyUniforms['mieDirectionalG'].value = lerp(sourceParams.mieDirectionalG, targetParams.mieDirectionalG, progress);
 
         const elevation = lerp(sourceParams.elevation, targetParams.elevation, progress);
+        const azimuth = lerp(sourceParams.azimuth, targetParams.azimuth, progress);
         const phi = THREE.MathUtils.degToRad(90 - elevation);
-        const theta = THREE.MathUtils.degToRad(180);
+        const theta = THREE.MathUtils.degToRad(azimuth);
+
         if (sky) sky.visible = elevation > -2;
         sun.setFromSphericalCoords(1, phi, theta);
         sky.material.uniforms['sunPosition'].value.copy(sun);
@@ -159,6 +161,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
         }
         if (directionalLight) {
           directionalLight.intensity = lerp(sourceParams.directionalIntensity, targetParams.directionalIntensity, progress);
+          directionalLight.position.copy(sun).multiplyScalar(500);
         }
         if (renderer) {
             renderer.toneMappingExposure = lerp(sourceParams.exposure, targetParams.exposure, progress);

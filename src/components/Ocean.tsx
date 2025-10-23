@@ -90,8 +90,8 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     // We define the loop and its constants here, but we DON'T start it yet.
     const clock = new THREE.Clock();
     let animationFrameId: number;
-    const MOVE_SPEED = 60.0; 
-    const TURN_SPEED = 1.5;
+    const MOVE_SPEED = 100.0; 
+    const TURN_SPEED = 1.2;
     const SHIP_BASE_Y = -1.5;
 
     const animate = () => {
@@ -100,13 +100,11 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
 
       const three = threeObjectsRef.current;
       const ship = shipModelRef.current;
-
-      // This guard is now extra safe, but the logic ensures it will always pass.
       if (!three || !ship) return;
 
       three.water.material.uniforms['time'].value += 0.2 * deltaTime;
 
-      // Ship movement logic remains the same
+      // Ship movement
       if (controls.current.forward) ship.translateZ(MOVE_SPEED * deltaTime);
       if (controls.current.backward) ship.translateZ(-MOVE_SPEED * 0.75 * deltaTime);
       if (controls.current.left) ship.rotateY(TURN_SPEED * deltaTime);
@@ -120,10 +118,16 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       const followOffset = new THREE.Vector3(0, 20, -50);
       const desiredOffset = followOffset.clone().applyQuaternion(ship.quaternion);
       const desiredCamPos = shipWorldPos.clone().add(desiredOffset);
-      
-      three.camera.position.lerp(desiredCamPos, 0.08);
       const lookAtPos = shipWorldPos.clone().add(new THREE.Vector3(0, 10, 0));
-      three.orbitControls.target.lerp(lookAtPos, 0.08);
+ 
+      const offset = new THREE.Vector3();
+      if (isDragging) offset.set(mouseX * 15, mouseY * 10, 0);
+
+      const CAMERA_DAMPING = 5.0;
+      const lerpFactor = 1.0 - Math.exp(-CAMERA_DAMPING * deltaTime);
+
+      three.camera.position.lerp(desiredCamPos.clone().add(offset), lerpFactor);
+      three.orbitControls.target.lerp(lookAtPos.clone().add(offset), lerpFactor);
       
       three.orbitControls.update();
       three.renderer.render(three.scene, three.camera);
@@ -157,7 +161,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       '/models/nave_new.glb', 
       (gltf) => {
         const model = gltf.scene;
-        model.position.set(0, -1.5, 0);
+        model.position.set(0, SHIP_BASE_Y, 0);
         model.scale.set(2, 2, 2);
         model.rotation.y = Math.PI;
         model.traverse(child => {
@@ -184,6 +188,20 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       undefined,
       (error) => { console.error("FATAL ERROR: Failed to load ship model!", error); }
     );
+
+    let isDragging = false;
+    let mouseX = 0, mouseY = 0;
+    const onMouseDown = (e: MouseEvent) => { isDragging = true; };
+    const onMouseUp = (e: MouseEvent) => { isDragging = false; };
+    const onMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      const { innerWidth, innerHeight } = window; mouseX = (e.clientX / innerWidth - 0.5) * -10;
+      const rawY = (e.clientY / innerHeight - 0.5) * 10; mouseY = Math.max(0, Math.min(rawY, 20));
+    };
+
+    currentMount.addEventListener('mousedown', onMouseDown);
+    currentMount.addEventListener('mouseup', onMouseUp);
+    currentMount.addEventListener('mousemove', onMouseMove);
     
     const onWindowResize = () => {
       const three = threeObjectsRef.current;
@@ -199,6 +217,10 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', onWindowResize);
+      currentMount.removeEventListener('mousedown', onMouseDown);
+      currentMount.removeEventListener('mouseup', onMouseUp);
+      currentMount.removeEventListener('mousemove', onMouseMove);
+      
       if (currentMount && renderer.domElement) {
         currentMount.removeChild(renderer.domElement);
       }
