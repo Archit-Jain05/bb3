@@ -23,64 +23,64 @@ export const domainData: DomainData[] = [
   {
     id: 'Crypto',
     name: 'Cryptography Citadel',
-    background: 'top-view-map.svg', // Ensure this file exists in /public/backgrounds
+    background: '/backgrounds/night island1.svg', // Ensure this file exists in /public/backgrounds
     elements: [
-      { id: 'crypto-el-1', challengeId: 'crypto-1', image: 'clickable-chest.svg', position: { top: '30%', left: '25%' }, width: 150, height: 150 },
-      { id: 'crypto-el-2', challengeId: 'crypto-2', image: 'sbone.svg', position: { top: '75%', left: '15%' }, width: 100, height: 100 },
-      { id: 'crypto-el-3', challengeId: 'crypto-3', image: '/elements/cipher-wheel.svg', position: { top: '50%', left: '50%' }, width: 150, height: 150 },
-      { id: 'crypto-el-4', challengeId: 'crypto-4', image: '/elements/rune-stone.svg', position: { top: '20%', left: '70%' }, width: 110, height: 110 },
-      { id: 'crypto-el-5', challengeId: 'crypto-5', image: '/elements/locked-codex.svg', position: { top: '80%', left: '85%' }, width: 130, height: 130 },
-      { id: 'crypto-el-6', challengeId: 'crypto-6', image: '/elements/enigma-machine.svg', position: { top: '60%', left: '70%' }, width: 140, height: 140 }
+      { id: 'crypto-el-1', challengeId: 'crypto-1', image: '/elements/treasureopen.svg', position: { top: '30%', left: '30%' }, width: 50, height: 50 },
+      { id: 'crypto-el-2', challengeId: 'crypto-2', image: '/elements/statue.svg', position: { top: '15%', left: '70%' }, width: 70, height: 70 },
+      { id: 'crypto-el-3', challengeId: 'crypto-3', image: '/elements/pirate-flag.svg', position: { top: '35%', left: '50%' }, width: 100, height: 100 },
+      { id: 'crypto-el-4', challengeId: 'crypto-4', image: '/elements/skull.svg', position: { top: '80%', left: '30%' }, width: 40, height: 40 },
+      { id: 'crypto-el-5', challengeId: 'crypto-5', image: '/elements/small-boat.svg', position: { top: '50%', left: '10%' }, width: 100, height: 100 },
+      { id: 'crypto-el-6', challengeId: 'crypto-6', image: '/elements/campfire.svg', position: { top: '75%', left: '60%' }, width: 70, height: 70 }
     ]
   },
   {
     id: 'Stego',
     name: 'Steganography Swamp',
-    background: '/backgrounds/stego-bg.svg',
+    background: '/backgrounds/volcanic island.svg',
     elements: [
-      { id: 'stego-el-1', challengeId: 'stego-1', image: '/elements/hidden-painting.svg', position: { top: '25%', left: '20%' }, width: 130, height: 130 },
-      { id: 'stego-el-2', challengeId: 'stego-2', image: '/elements/audio-wave.svg', position: { top: '80%', left: '30%' }, width: 150, height: 100 },
-      { id: 'stego-el-3', challengeId: 'stego-3', image: '/elements/pixelated-gem.svg', position: { top: '40%', left: '55%' }, width: 100, height: 100 },
-      { id: 'stego-el-4', challengeId: 'stego-4', image: '/elements/metadata-file.svg', position: { top: '65%', left: '75%' }, width: 110, height: 110 },
-      { id: 'stego-el-5', challengeId: 'stego-5', image: '/elements/invisible-ink.svg', position: { top: '15%', left: '80%' }, width: 120, height: 120 },
-      { id: 'stego-el-6', challengeId: 'stego-6', image: '/elements/video-reel.svg', position: { top: '85%', left: '60%' }, width: 140, height: 140 }
+      { id: 'stego-el-1', challengeId: 'stego-1', image: '/elements/compass.svg', position: { top: '15%', left: '20%' }, width: 50, height: 50 },
+      { id: 'stego-el-2', challengeId: 'stego-2', image: '/elements/treasure-close.svg', position: { top: '80%', left: '30%' }, width: 70, height: 70 },
+      { id: 'stego-el-3', challengeId: 'stego-3', image: '/elements/lying skeleton.svg', position: { top: '90%', left: '55%' }, width: 110, height: 110 },
+      { id: 'stego-el-4', challengeId: 'stego-4', image: '/elements/anchor.svg', position: { top: '15%', left: '75%' }, width: 60, height: 60 },
+      { id: 'stego-el-5', challengeId: 'stego-5', image: '/elements/canon ball crater.svg', position: { top: '10%', left: '40%' }, width: 60, height: 60 },
+      { id: 'stego-el-6', challengeId: 'stego-6', image: '/elements/pirate-ship.svg', position: { top: '55%', left: '95%' }, width: 190, height: 190 }
     ]
   },
   {
     id: 'Web',
     name: 'Web Labyrinth',
-    background: '/backgrounds/web-bg.svg',
+    background: '/backgrounds/day island.svg',
     elements: [
-      { id: 'web-el-1', challengeId: 'web-1', image: '/elements/cookie-jar.svg', position: { top: '20%', left: '15%' }, width: 120, height: 120 },
-      { id: 'web-el-2', challengeId: 'web-2', image: '/elements/source-code.svg', position: { top: '70%', left: '25%' }, width: 140, height: 140 },
-      { id: 'web-el-3', challengeId: 'web-3', image: '/elements/robot-icon.svg', position: { top: '50%', left: '50%' }, width: 130, height: 130 },
-      { id: 'web-el-4', challengeId: 'web-4', image: '/elements/browser-storage.svg', position: { top: '30%', left: '80%' }, width: 110, height: 110 },
-      { id: 'web-el-5', challengeId: 'web-5', image: '/elements/network-header.svg', position: { top: '80%', left: '70%' }, width: 150, height: 100 }
+      { id: 'web-el-1', challengeId: 'web-1', image: '/elements/bottle.svg', position: { top: '40%', left: '40%' }, width: 60, height: 60 },
+      { id: 'web-el-2', challengeId: 'web-2', image: '/elements/hat.svg', position: { top: '70%', left: '35%' }, width: 90, height: 90 },
+      { id: 'web-el-3', challengeId: 'web-3', image: '/elements/small-boat.svg', position: { top: '40%', left: '10%' }, width: 130, height: 130 },
+      { id: 'web-el-4', challengeId: 'web-4', image: '/elements/lying skeleton.svg', position: { top: '65%', left: '50%' }, width: 130, height: 130 },
+      { id: 'web-el-5', challengeId: 'web-5', image: '/elements/watch-tower.svg', position: { top: '30%', left: '50%' }, width: 150, height: 100 }
     ]
   },
   {
     id: 'Osint',
     name: 'OSINT Observatory',
-    background: '/backgrounds/osint-bg.svg',
+    background: '/backgrounds/night island2.svg',
     elements: [
-      { id: 'osint-el-1', challengeId: 'osint-1', image: '/elements/world-map.svg', position: { top: '50%', left: '50%' }, width: 160, height: 160 },
-      { id: 'osint-el-2', challengeId: 'osint-2', image: '/elements/social-profile.svg', position: { top: '25%', left: '20%' }, width: 110, height: 110 },
-      { id: 'osint-el-3', challengeId: 'osint-3', image: '/elements/archive-clock.svg', position: { top: '75%', left: '80%' }, width: 120, height: 120 },
-      { id: 'osint-el-4', challengeId: 'osint-4', image: '/elements/camera-exif.svg', position: { top: '80%', left: '20%' }, width: 130, height: 130 },
-      { id: 'osint-el-5', challengeId: 'osint-5', image: '/elements/domain-search.svg', position: { top: '20%', left: '80%' }, width: 120, height: 120 },
-      { id: 'osint-el-6', challengeId: 'osint-6', image: '/elements/code-repo.svg', position: { top: '55%', left: '15%' }, width: 140, height: 140 }
+      { id: 'osint-el-1', challengeId: 'osint-1', image: '/elements/abandoned-house.svg', position: { top: '50%', left: '50%' }, width: 100, height: 100 },
+      { id: 'osint-el-2', challengeId: 'osint-2', image: '/elements/campfire.svg', position: { top: '25%', left: '15%' }, width: 70, height: 70 },
+      { id: 'osint-el-3', challengeId: 'osint-3', image: '/elements/footprints.svg', position: { top: '75%', left: '80%' }, width: 120, height: 120 },
+      { id: 'osint-el-4', challengeId: 'osint-4', image: '/elements/grave-stone.svg', position: { top: '80%', left: '20%' }, width: 90, height: 90 },
+      { id: 'osint-el-5', challengeId: 'osint-5', image: '/elements/pirate-flag.svg', position: { top: '15%', left: '52%' }, width: 120, height: 120 },
+      { id: 'osint-el-6', challengeId: 'osint-6', image: '/elements/skull.svg', position: { top: '35%', left: '45%' }, width: 50, height: 50 }
     ]
   },
   {
     id: 'Reverse',
     name: 'Reverse Engineering Forge',
-    background: '/backgrounds/reverse-bg.svg',
+    background: '/backgrounds/evening island.svg',
     elements: [
-      { id: 'reverse-el-1', challengeId: 'reverse-1', image: '/elements/assembly-code.svg', position: { top: '25%', left: '75%' }, width: 140, height: 140 },
-      { id: 'reverse-el-2', challengeId: 'reverse-2', image: '/elements/binary-file.svg', position: { top: '70%', left: '65%' }, width: 120, height: 120 },
-      { id: 'reverse-el-3', challengeId: 'reverse-3', image: '/elements/padlock.svg', position: { top: '50%', left: '50%' }, width: 130, height: 130 },
-      { id: 'reverse-el-4', challengeId: 'reverse-4', image: '/elements/decompiler.svg', position: { top: '30%', left: '20%' }, width: 150, height: 150 },
-      { id: 'reverse-el-5', challengeId: 'reverse-5', image: '/elements/packed-box.svg', position: { top: '80%', left: '30%' }, width: 110, height: 110 }
+      { id: 'reverse-el-1', challengeId: 'reverse-1', image: '/elements/watch-tower.svg', position: { top: '35%', left: '35%' }, width: 80, height: 140 },
+      { id: 'reverse-el-2', challengeId: 'reverse-2', image: '/elements/bottle.svg', position: { top: '70%', left: '65%' }, width: 60, height: 60 },
+      { id: 'reverse-el-3', challengeId: 'reverse-3', image: '/elements/treasureopen.svg', position: { top: '60%', left: '30%' }, width: 70, height: 70 },
+      { id: 'reverse-el-4', challengeId: 'reverse-4', image: '/elements/pirate-ship.svg', position: { top: '70%', left: '90%' }, width: 180, height: 180 },
+      { id: 'reverse-el-5', challengeId: 'reverse-5', image: '/elements/hat.svg', position: { top: '10%', left: '60%' }, width: 70, height: 70 }
     ]
   },
   {
