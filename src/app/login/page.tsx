@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useEffect, useRef, useState } from "react"
 import gsap from "gsap"
-import Image from "next/image"
+import PirateLoader from "@/components/loader"
 import "./login.css"
 
 export default function PirateLogin() {
@@ -12,102 +12,29 @@ export default function PirateLogin() {
   const formRef = useRef<HTMLFormElement>(null)
   const headerRef = useRef<HTMLHeadingElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const jackImageRef = useRef<HTMLDivElement>(null)
+  const parrotRef = useRef<HTMLDivElement>(null)
   const [crewName, setCrewName] = useState("")
   const [codeOfSea, setCodeOfSea] = useState("")
+  const [showLoader, setShowLoader] = useState(true)
 
   useEffect(() => {
-    // Animate background texture (subtle wave effect)
-    const background = containerRef.current?.querySelector(".parchment-bg")
-    if (background) {
-      gsap.to(background, {
-        backgroundPosition: "100% 0%",
-        duration: 25,
-        repeat: -1,
-        ease: "none",
-      })
-    }
-
-    // Text reveal animation for header with proper spacing for "Ahoy, Matey!"
-    if (headerRef.current) {
-      const text = headerRef.current.textContent || ""
-      headerRef.current.textContent = ""
-
-      const chars = text.split("")
-      chars.forEach((char) => {
-        const span = document.createElement("span")
-        span.textContent = char === " " ? "\u00A0" : char
-        span.style.opacity = "0"
-        span.style.display = "inline-block"
-        span.style.minWidth = char === " " ? "0.3em" : "auto"
-        headerRef.current?.appendChild(span)
-      })
-
-      gsap.to(headerRef.current.querySelectorAll("span"), {
-        opacity: 1,
-        y: 0,
-        duration: 0.04,
-        stagger: 0.02,
-        delay: 0.2,
-        ease: "back.out",
-      })
-    }
-
     // Fade and slide-in animation for form
     if (formRef.current) {
       gsap.fromTo(
         formRef.current,
         { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 1.2, delay: 0.6, ease: "power2.out" },
+        { opacity: 1, y: 0, duration: 1.2, delay: 0.6, ease: "power2.out" }
       )
     }
 
-    // Jack Sparrow image animation - floating and swaying
-    if (jackImageRef.current) {
-      gsap.to(jackImageRef.current, {
-        y: -20,
-        x: 15,
-        duration: 6,
+    // Gentle floating parrot animation
+    if (parrotRef.current) {
+      gsap.to(parrotRef.current, {
+        y: -15,
+        duration: 4,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
-      })
-    }
-
-    // Floating parrot animation
-    const parrot = containerRef.current?.querySelector(".parrot-icon")
-    if (parrot) {
-      gsap.to(parrot, {
-        y: -30,
-        x: -15,
-        duration: 5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      })
-    }
-
-    // Drifting ship animation
-    const ship = containerRef.current?.querySelector(".ship-icon")
-    if (ship) {
-      gsap.to(ship, {
-        y: -20,
-        x: 20,
-        duration: 6,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      })
-    }
-
-    // Subtle wave animation
-    const waves = containerRef.current?.querySelector(".wave-animation")
-    if (waves) {
-      gsap.to(waves, {
-        backgroundPosition: "200% center",
-        duration: 15,
-        repeat: -1,
-        ease: "none",
       })
     }
   }, [])
@@ -132,56 +59,55 @@ export default function PirateLogin() {
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="parchment-bg pirate-login-container relative min-h-screen w-full overflow-hidden flex items-center justify-center p-4"
-      style={{
-        backgroundImage: `url('/scroll.jpg')`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundAttachment: "fixed",
-      }}
-    >
-      {/* Dark overlay for better readability */}
-      <div className="absolute inset-0 bg-black/30 pointer-events-none"></div>
-
-      {/* Jack Sparrow Image - Left Side */}
-      <div
-        ref={jackImageRef}
-        className="jack-sparrow-image absolute left-8 top-1/2 transform -translate-y-1/2 pointer-events-none hidden lg:block"
-      >
-        <img
-          src="/assets/jack.jpg"
-          alt="Jack Sparrow"
-          className="h-96 w-auto object-cover rounded-lg shadow-2xl border-4 border-amber-900 opacity-90"
+    <>
+      {showLoader && (
+        <PirateLoader
+          duration={3}
+          onLoadComplete={() => setShowLoader(false)}
         />
-      </div>
+      )}
+      <div
+        ref={containerRef}
+        className={`parchment-bg pirate-login-container relative min-h-screen w-full overflow-hidden flex items-center justify-center p-4 transition-opacity duration-500 ${
+          showLoader ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+        style={{
+          backgroundImage: `url('/public/assets/ship.jpg')`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        {/* Blurred overlay for better readability */}
+        <div className="absolute inset-0 bg-black/25 backdrop-blur-sm pointer-events-none"></div>
 
-      {/* Decorative parrot icon - Top Left */}
-      <div className="parrot-icon absolute top-20 left-12 pointer-events-none text-5xl">
-        <img src="/assets/parrot.png" alt="parrot" className="h-20 w-20 object-contain opacity-80" />
-      </div>
-
-      {/* Decorative ship icon - Bottom Right */}
-      <div className="ship-icon absolute bottom-24 right-8 pointer-events-none text-6xl opacity-70">
-        ⛵
-      </div>
+        {/* Decorative parrot icon - Top Left - Larger */}
+        <div ref={parrotRef} className="parrot-icon absolute top-16 left-8 pointer-events-none">
+          <img src="/assets/parrot.png" alt="parrot" className="h-40 w-40 object-contain opacity-90 drop-shadow-lg" />
+        </div>
 
       {/* Main container */}
-      <div className="relative z-10 w-full max-w-md lg:max-w-lg">
+      <div className="relative z-10 w-full max-w-2xl">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 px-4">
           <h1
             ref={headerRef}
-            className="pirate-title text-4xl md:text-5xl font-bold text-amber-100 mb-4 tracking-wider drop-shadow-lg"
+            className="pirate-title text-5xl md:text-6xl lg:text-7xl font-black text-yellow-300 mb-3 tracking-wider drop-shadow-lg leading-tight"
             style={{
-              textShadow: "3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(217, 119, 6, 0.5)",
+              textShadow: "4px 4px 8px rgba(0, 0, 0, 0.9), 0 0 25px rgba(253, 224, 71, 0.6)",
               letterSpacing: "0.08em",
             }}
           >
-            Ahoy, Matey! Enter yer Crew Name and Code o' the Sea.
+            Ahoy, Matey!
           </h1>
-          <div className="h-1 w-32 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 mx-auto mt-6 rounded-full shadow-lg"></div>
+          <p className="text-lg md:text-xl text-amber-200 mb-6 tracking-wide drop-shadow-md font-semibold"
+            style={{
+              textShadow: "2px 2px 4px rgba(0, 0, 0, 0.8)",
+            }}
+          >
+            Enter yer Crew Name and Code o&apos; the Sea
+          </p>
+          <div className="h-1 w-40 bg-gradient-to-r from-yellow-300 via-amber-400 to-amber-600 mx-auto mt-6 rounded-full shadow-lg"></div>
         </div>
 
         {/* Form Card - Pirate Themed */}
@@ -199,7 +125,7 @@ export default function PirateLogin() {
           }}
         >
           {/* Decorative skull and crossbones */}
-          <div className="absolute top-3 right-4 text-2xl opacity-40">☠️</div>
+          <div className="absolute top-3 right-4 text-2xl opacity-40">☠</div>
           <div className="absolute bottom-3 left-4 text-2xl opacity-40">⚓</div>
 
           {/* Crew Name Field */}
@@ -220,7 +146,7 @@ export default function PirateLogin() {
           {/* Code of the Sea Field */}
           <div className="mb-8">
             <label htmlFor="codeOfSea" className="block text-sm font-bold text-amber-100 mb-3 uppercase tracking-wider">
-              🔐 Code o' the Sea
+              🔐 Code o&apos; the Sea
             </label>
             <input
               id="codeOfSea"
@@ -259,17 +185,7 @@ export default function PirateLogin() {
           </button>
         </form>
       </div>
-
-      {/* Decorative wave elements with animation */}
-      <div
-        className="wave-animation absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-amber-900 via-amber-800 to-transparent opacity-40 pointer-events-none"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(120, 53, 15, 0.3) 20px, rgba(120, 53, 15, 0.3) 40px)",
-          backgroundSize: "200% 100%",
-          backgroundPosition: "0 center",
-        }}
-      ></div>
-    </div>
+      </div>
+    </>
   )
 }

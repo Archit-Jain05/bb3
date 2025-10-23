@@ -202,7 +202,7 @@
 
 /* Decorative elements */
 .pirate-form-card::before {
-  content: "☠️";
+  content: "☠";
   position: absolute;
   top: 8px;
   right: 12px;
@@ -252,4 +252,3 @@
 * {
   transition: color 0.3s ease, background-color 0.3s ease;
 }
-
