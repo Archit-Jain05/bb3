@@ -96,26 +96,26 @@ export const domainData: DomainData[] = [
       { id: 'forensic-el-6', challengeId: 'forensic-6', image: '/elements/anchor.svg', position: { top: '65%', left: '80%' }, width: 70, height: 70 }
     ]
   },
-  {
+   {
     id: 'General',
     name: 'General Knowledge Gauntlet',
-    background: '/backgrounds/general-bg.svg',
+    background: '/backgrounds/general-tropical.svg',
     elements: [
-      { id: 'general-el-1', challengeId: 'general-1', image: '/elements/question-mark.svg', position: { top: '10%', left: '10%' }, width: 80, height: 80 },
-      { id: 'general-el-2', challengeId: 'general-2', image: '/elements/question-mark.svg', position: { top: '15%', left: '30%' }, width: 80, height: 80 },
-      { id: 'general-el-3', challengeId: 'general-3', image: '/elements/question-mark.svg', position: { top: '12%', left: '50%' }, width: 80, height: 80 },
-      { id: 'general-el-4', challengeId: 'general-4', image: '/elements/question-mark.svg', position: { top: '18%', left: '70%' }, width: 80, height: 80 },
-      { id: 'general-el-5', challengeId: 'general-5', image: '/elements/question-mark.svg', position: { top: '11%', left: '90%' }, width: 80, height: 80 },
-      { id: 'general-el-6', challengeId: 'general-6', image: '/elements/question-mark.svg', position: { top: '35%', left: '20%' }, width: 80, height: 80 },
-      { id: 'general-el-7', challengeId: 'general-7', image: '/elements/question-mark.svg', position: { top: '40%', left: '40%' }, width: 80, height: 80 },
-      { id: 'general-el-8', challengeId: 'general-8', image: '/elements/question-mark.svg', position: { top: '38%', left: '60%' }, width: 80, height: 80 },
-      { id: 'general-el-9', challengeId: 'general-9', image: '/elements/question-mark.svg', position: { top: '42%', left: '80%' }, width: 80, height: 80 },
-      { id: 'general-el-10', challengeId: 'general-10', image: '/elements/question-mark.svg', position: { top: '60%', left: '10%' }, width: 80, height: 80 },
-      { id: 'general-el-11', challengeId: 'general-11', image: '/elements/question-mark.svg', position: { top: '65%', left: '30%' }, width: 80, height: 80 },
-      { id: 'general-el-12', challengeId: 'general-12', image: '/elements/question-mark.svg', position: { top: '62%', left: '50%' }, width: 80, height: 80 },
-      { id: 'general-el-13', challengeId: 'general-13', image: '/elements/question-mark.svg', position: { top: '68%', left: '70%' }, width: 80, height: 80 },
-      { id: 'general-el-14', challengeId: 'general-14', image: '/elements/question-mark.svg', position: { top: '90%', left: '40%' }, width: 80, height: 80 },
-      { id: 'general-el-15', challengeId: 'general-15', image: '/elements/question-mark.svg', position: { top: '92%', left: '60%' }, width: 80, height: 80 }
+      { id: 'general-el-1', challengeId: 'general-1', image: '/elements/anchor.svg', position: { top: '10%', left: '10%' }, width: 80, height: 80 },
+      { id: 'general-el-2', challengeId: 'general-2', image: '/elements/hat.svg', position: { top: '15%', left: '30%' }, width: 80, height: 80 },
+      { id: 'general-el-3', challengeId: 'general-3', image: '/elements/grave-stone.svg', position: { top: '12%', left: '50%' }, width: 80, height: 80 },
+      { id: 'general-el-4', challengeId: 'general-4', image: '/elements/compass.svg', position: { top: '18%', left: '70%' }, width: 80, height: 80 },
+      { id: 'general-el-5', challengeId: 'general-5', image: '/elements/small-boat.svg', position: { top: '11%', left: '90%' }, width: 80, height: 80 },
+      { id: 'general-el-6', challengeId: 'general-6', image: '/elements/pirate-ship.svg', position: { top: '35%', left: '20%' }, width: 100, height: 100 },
+      { id: 'general-el-7', challengeId: 'general-7', image: '/elements/canon ball crater.svg', position: { top: '40%', left: '40%' }, width: 80, height: 80 },
+      { id: 'general-el-8', challengeId: 'general-8', image: '/elements/footprints.svg', position: { top: '38%', left: '60%' }, width: 80, height: 80 },
+      { id: 'general-el-9', challengeId: 'general-9', image: '/elements/pirate-flag.svg', position: { top: '42%', left: '80%' }, width: 80, height: 80 },
+      { id: 'general-el-10', challengeId: 'general-10', image: '/elements/lying skeleton.svg', position: { top: '60%', left: '10%' }, width: 80, height: 80 },
+      { id: 'general-el-11', challengeId: 'general-11', image: '/elements/statue.svg', position: { top: '65%', left: '30%' }, width: 80, height: 80 },
+      { id: 'general-el-12', challengeId: 'general-12', image: '/elements/abandoned-house.svg', position: { top: '62%', left: '50%' }, width: 80, height: 80 },
+      { id: 'general-el-13', challengeId: 'general-13', image: '/elements/skull.svg', position: { top: '68%', left: '70%' }, width: 80, height: 80 },
+      { id: 'general-el-14', challengeId: 'general-14', image: '/elements/watch-tower.svg', position: { top: '90%', left: '40%' }, width: 80, height: 80 },
+      { id: 'general-el-15', challengeId: 'general-15', image: '/elements/bottle.svg', position: { top: '92%', left: '60%' }, width: 80, height: 80 }
     ]
   }
 ];
