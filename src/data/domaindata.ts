@@ -86,14 +86,14 @@ export const domainData: DomainData[] = [
   {
     id: 'Forensic',
     name: 'Forensics Lab',
-    background: '/backgrounds/forensic-bg.svg',
+    background: '/backgrounds/sand island.svg',
     elements: [
-      { id: 'forensic-el-1', challengeId: 'forensic-1', image: '/elements/disk-image.svg', position: { top: '20%', left: '20%' }, width: 130, height: 130 },
-      { id: 'forensic-el-2', challengeId: 'forensic-2', image: '/elements/pcap-file.svg', position: { top: '50%', left: '30%' }, width: 120, height: 120 },
-      { id: 'forensic-el-3', challengeId: 'forensic-3', image: '/elements/memory-chip.svg', position: { top: '80%', left: '25%' }, width: 110, height: 110 },
-      { id: 'forensic-el-4', challengeId: 'forensic-4', image: '/elements/registry-hive.svg', position: { top: '25%', left: '75%' }, width: 140, height: 140 },
-      { id: 'forensic-el-5', challengeId: 'forensic-5', image: '/elements/log-file.svg', position: { top: '55%', left: '70%' }, width: 130, height: 130 },
-      { id: 'forensic-el-6', challengeId: 'forensic-6', image: '/elements/file-signature.svg', position: { top: '85%', left: '80%' }, width: 120, height: 120 }
+      { id: 'forensic-el-1', challengeId: 'forensic-1', image: '/elements/statue.svg', position: { top: '15%', left: '75%' }, width: 70, height: 70 },
+      { id: 'forensic-el-2', challengeId: 'forensic-2', image: '/elements/canon ball crater.svg', position: { top: '50%', left: '30%' }, width: 100, height: 100 },
+      { id: 'forensic-el-3', challengeId: 'forensic-3', image: '/elements/treasure-close.svg', position: { top: '80%', left: '55%' }, width: 80, height: 80 },
+      { id: 'forensic-el-4', challengeId: 'forensic-4', image: '/elements/small-boat.svg', position: { top: '75%', left: '5%' }, width: 160, height: 160 },
+      { id: 'forensic-el-5', challengeId: 'forensic-5', image: '/elements/abandoned-house.svg', position: { top: '30%', left: '60%' }, width: 120, height: 120 },
+      { id: 'forensic-el-6', challengeId: 'forensic-6', image: '/elements/anchor.svg', position: { top: '65%', left: '80%' }, width: 70, height: 70 }
     ]
   },
   {
