@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Pirata_One } from 'next/font/google'; 
 import { useState, useEffect } from 'react';
+import { CloudFlyIn } from './Cloud';
 
 
 
@@ -40,7 +41,8 @@ interface InteractiveMapProps {
 const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
   const router = useRouter();
   const [isAnimating, setIsAnimating] = useState(false);
-
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [targetPage,setTargetPage]=useState("");
   useEffect(() => {
     if (isVisible) {
       const timer = setTimeout(() => setIsAnimating(true), 10);
@@ -51,7 +53,8 @@ const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
   }, [isVisible]);
 
   const handlePointClick = (pageUrl: string) => {
-    router.push(pageUrl);
+    setTargetPage(pageUrl);
+    setIsTransitioning(true);
   };
 
   if (!isVisible) {
@@ -110,6 +113,10 @@ const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
           </div>
         ))}
       </div>
+      {isTransitioning&&<CloudFlyIn onComplete={()=>{
+        localStorage.setItem('animation',"done");
+        router.push(targetPage);
+        }}/>}
     </div>
   );
 };

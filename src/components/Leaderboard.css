@@ -10,7 +10,7 @@
   left: 20px;
   cursor: pointer;
   transition: transform 0.3s ease;
-  z-index: 1000;
+  z-index: 9;
 }
 
 .leaderboard-icon:hover {

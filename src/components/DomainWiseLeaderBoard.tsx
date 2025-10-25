@@ -79,7 +79,7 @@ export function DomainWiseLeaderBoard() {
     return (
         <>
             {!click && <>
-                <div className="fixed top-1 right-5 z-[1000] cursor-pointer w-[340px] h-[130px] bg-no-repeat bg-center bg-cover" onClick={() => setClick(!click)} style={{ fontFamily: "'IM Fell English SC', serif" }}>
+                <div className="fixed top-1 right-5 z-[9] cursor-pointer w-[340px] h-[130px] bg-no-repeat bg-center bg-cover" onClick={() => setClick(!click)} style={{ fontFamily: "'IM Fell English SC', serif" }}>
                     <div className="mx-12 mt-6">
                         <div className="bg-[url('/team1.svg')] bg-cover bg-center w-70 transform transition-transform duration-200 hover:scale-105">
                             <p className="text-blue font-bold mx-12 text-4xl transform transition-transform text-white duration-200 hover:scale-105">{TeamName}</p>

@@ -24,7 +24,7 @@ body {
   bottom: 20px;
   right: 20px;
   cursor: pointer;
-  z-index: 999; /* High z-index to stay on top of page content */
+  z-index: 9; /* High z-index to stay on top of page content */
   transition: transform 0.2s ease-in-out;
 }
 
@@ -43,7 +43,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 10000; /* Ensures the map is above the page content */
+  z-index: 10; /* Ensures the map is above the page content */
 }
 
 /* The X close button. */
@@ -65,7 +65,7 @@ body {
   height: 50px;
   font-size: 30px;
   cursor: pointer;
-  z-index: 10002;
+  z-index: 50;
   transition: all 0.2s ease-in-out; /* For a smooth hover effect */
 }
 

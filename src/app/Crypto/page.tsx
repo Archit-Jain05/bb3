@@ -1,5 +1,4 @@
 import DomainPageComponent from '@/pages/DomainPageComponent';
-
 export default function Page() {
-  return <DomainPageComponent domainId="Crypto" />;
+  return <DomainPageComponent domainId="Crypto"/>
 }

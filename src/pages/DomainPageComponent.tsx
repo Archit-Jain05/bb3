@@ -3,9 +3,10 @@
 import { useState, useEffect, FC } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-
+import { CloudFlyIn,CloudFlyOut } from '@/components/Cloud';
 import { domainData } from '@/data/domainData';
 import Challenge, { ChallengeData } from '@/components/Challenge';
+import {useRouter} from 'next/navigation';
 
 interface DomainPageComponentProps {
   domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stego' | 'Web';
@@ -25,9 +26,9 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
   const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
   const [currentChallengeData, setCurrentChallengeData] = useState<ChallengeData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [isTransitioning1, setIsTransitioning1] = useState(false);
   const currentDomain = domainData.find(domain => domain.id === domainId);
-
+  const router= useRouter();
   const islandTitles: Record<string, string> = {
     Crypto: "Cryptography",
     Stego: "Steganography ",
@@ -109,73 +110,87 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
         .font-pirata { font-family: 'Pirata One', cursive; }
         .font-im-fell { font-family: 'IM Fell English SC', serif; }
       `}</style>
+      {localStorage.getItem('animation') && <CloudFlyOut onComplete={() => {
+        localStorage.removeItem('animation');
+      } }/>}
+      {isTransitioning1 && <CloudFlyIn onComplete={() => {
+        localStorage.setItem('animation',"done");
+        router.push('/');
+        }} />}
+      {//!isTransitioning && 
+        <>
+          <button onClick={() => { 
+            setIsTransitioning1(true); 
+            }} 
+            className='fixed top-3 right-3 w-10 h-10 text-white border-white border-2 hover:bg-red-500 rounded-3xl cursor-pointer hover:scale-120 transition-all z-10'>
+            &times;
+          </button>
+          <Image
+            src={currentDomain.background}
+            alt={`${currentDomain.name} Background`}
+            layout="fill"
+            objectFit="cover"
+            priority
+            className="fixed inset-0 -z-10"
+          />
 
-      <Image
-        src={currentDomain.background}
-        alt={`${currentDomain.name} Background`}
-        layout="fill"
-        objectFit="cover"
-        priority
-        className="fixed inset-0 -z-10"
-      />
+          {/* Static Island Title */}
+          <div className="absolute top-6 left-6 z-40 text-white text-4xl font-pirata pointer-events-none drop-shadow-lg">
+            {islandTitle}
+          </div>
 
-      {/* Static Island Title */}
-      <div className="absolute top-6 left-6 z-40 text-white text-4xl font-pirata pointer-events-none drop-shadow-lg">
-        {islandTitle}
-      </div>
+          <div className="relative w-full h-full">
+            {currentDomain.elements.map(element => {
+              const challengeInfo = domainChallenges?.find(c => c.id === element.challengeId);
+              const isLocked = !domainChallenges || !challengeInfo || !challengeInfo.questionContent;
 
-      <div className="relative w-full h-full">
-        {currentDomain.elements.map(element => {
-          const challengeInfo = domainChallenges?.find(c => c.id === element.challengeId);
-          const isLocked = !domainChallenges || !challengeInfo || !challengeInfo.questionContent;
+              return (
+                <div
+                  key={element.id}
+                  className="absolute"
+                  style={{
+                    top: element.position.top,
+                    left: element.position.left,
+                    transform: 'translate(-50%, -50%)',
+                    cursor: isLocked ? 'not-allowed' : 'pointer',
+                  }}
+                  onClick={isLocked ? undefined : () => handleElementClick(element.challengeId)}
+                >
+                  {isLocked && <LockIcon />}
 
-          return (
-            <div
-              key={element.id}
-              className="absolute"
-              style={{
-                top: element.position.top,
-                left: element.position.left,
-                transform: 'translate(-50%, -50%)',
-                cursor: isLocked ? 'not-allowed' : 'pointer',
-              }}
-              onClick={isLocked ? undefined : () => handleElementClick(element.challengeId)}
-            >
-              {isLocked && <LockIcon />}
-
-              <motion.div
-                style={{
-                  width: element.width || 100,
-                  height: element.height || 100,
-                  opacity: isLocked ? 0.6 : 1,
-                }}
-                animate={{
-                  filter: isLocked ? 'grayscale(100%)' : 'grayscale(0%)',
-                }}
-                whileHover={isLocked ? {} : {
-                  scale: 1.15,
-                  filter: `
+                  <motion.div
+                    style={{
+                      width: element.width || 100,
+                      height: element.height || 100,
+                      opacity: isLocked ? 0.6 : 1,
+                    }}
+                    animate={{
+                      filter: isLocked ? 'grayscale(100%)' : 'grayscale(0%)',
+                    }}
+                    whileHover={isLocked ? {} : {
+                      scale: 1.15,
+                      filter: `
                     grayscale(0%)
                     drop-shadow(0 0 8px rgba(255, 230, 150, 0.9)) 
                     drop-shadow(0 0 20px rgba(255, 190, 0, 0.7))
                   `
-                }}
-                whileTap={isLocked ? {} : { scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-              >
-                <Image
-                  src={element.image}
-                  alt={element.id}
-                  width={element.width || 100}
-                  height={element.height || 100}
-                  style={{ width: '100%', height: '100%' }}
-                />
-              </motion.div>
-            </div>
-          );
-        })}
-      </div>
-
+                    }}
+                    whileTap={isLocked ? {} : { scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Image
+                      src={element.image}
+                      alt={element.id}
+                      width={element.width || 100}
+                      height={element.height || 100}
+                      style={{ width: '100%', height: '100%' }}
+                    />
+                  </motion.div>
+                </div>
+              );
+            })}
+          </div>
+        </>}
       <AnimatePresence>
         {selectedChallengeId && (
           <motion.div
