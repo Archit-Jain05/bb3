@@ -11,7 +11,7 @@ const NavIcon = () => {
     <>
       {/* Map Icon (Parrot) */}
       <div className="map-icon" onClick={() => setMapVisible(true)}>
-        <Image src="/parrot.svg" alt="Open Map" width={120} height={120} />
+        <Image src="/navmap.svg" alt="Open Map" width={200} height={200} />
       </div>
 
       {/* The Interactive Map Overlay */}
