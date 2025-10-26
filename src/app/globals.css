@@ -176,3 +176,41 @@ body {
   pointer-events: none; /* This makes the image non-clickable */
 }
 
+
+/* ===== Pirate Animations ===== */
+
+@keyframes pirateGlow {
+  0%, 100% {
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(217, 119, 6, 0.5);
+  }
+  50% {
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 35px rgba(217, 119, 6, 0.8), 0 0 45px rgba(255, 165, 0, 0.4);
+  }
+}
+
+.animate-pirateGlow {
+  animation: pirateGlow 3s ease-in-out infinite;
+}
+
+@keyframes parrotFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-15px) translateX(-5px);
+  }
+}
+
+.animate-parrot {
+  animation: parrotFloat 4s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+

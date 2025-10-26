@@ -3,8 +3,8 @@
 import { useState, useEffect, FC } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CloudFlyIn,CloudFlyOut } from '@/components/Cloud';
-import { domainData } from '@/data/domainData';
+
+import { domainData } from '@/data/domaindata';
 import Challenge, { ChallengeData } from '@/components/Challenge';
 import {useRouter} from 'next/navigation';
 

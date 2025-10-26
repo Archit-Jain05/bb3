@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
 import * as THREE from 'three';
-import { createNoise2D } from 'simplex-noise';
+import { useEffect, useMemo } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
@@ -24,9 +23,13 @@ function createTextSprite(message: string, size: { width: number, height: number
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
 
-  const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+  const spriteMaterial = new THREE.SpriteMaterial({ 
+    map: texture,
+    color: 0xffffff 
+  });
+
   const sprite = new THREE.Sprite(spriteMaterial);
-  
+
   sprite.scale.set(size.width, size.height, 1.0);
   return sprite;
 }
@@ -34,12 +37,13 @@ function createTextSprite(message: string, size: { width: number, height: number
 
 interface IslandManagerProps {
   scene: THREE.Scene | null;
+  loadingManager: THREE.LoadingManager | null;
 }
 
-const IslandManager = ({ scene }: IslandManagerProps) => {
+const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
   const islandData = [
     { 
-      id: 'EmeraldIsle', 
+      id: 'Cryptography', 
       modelPath: '/models/islands/island1.glb',
       position: new THREE.Vector3(100, -130, -3000), 
       scale: 800,
@@ -47,7 +51,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(500, 200, -3000), size: { width: 450, height: 70 } }
     },
     { 
-      id: 'SapphireCay', 
+      id: 'Web Exploitation', 
       modelPath: '/models/islands/island2.glb',
       position: new THREE.Vector3(2800, 40, -2000), 
       scale: 30,
@@ -55,7 +59,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(2800, 275, -2000), size: { width: 400, height: 70 } }
     },
     { 
-      id: 'OchreRock', 
+      id: 'Ohsint', 
       modelPath: '/models/islands/island3.glb',
       position: new THREE.Vector3(3800, 0.5, 1100), 
       scale: 10,
@@ -63,7 +67,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(3800, 425, 1100), size: { width: 600, height: 70 } }
     },
     { 
-      id: 'VerdantReef', 
+      id: 'General', 
       modelPath: '/models/islands/island4.glb',
       position: new THREE.Vector3(1800, 0.5, 4800), 
       scale: 200,
@@ -71,7 +75,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(2100, 400, 4800), size: { width: 600, height: 75 } }
     },
     { 
-      id: 'SunkenAtoll', 
+      id: 'Reverse', 
       modelPath: "/models/islands/island2.glb",
       position: new THREE.Vector3(-1200, 0.5, 4000), 
       scale: 30,
@@ -79,7 +83,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(-1100, 275, 4000), size: { width: 400, height: 50 } }
     },
     { 
-      id: 'ClayMound', 
+      id: 'Stegnography', 
       modelPath: "/models/islands/island3.glb",
       position: new THREE.Vector3(-2000, 0.5, 1000), 
       scale: 10,
@@ -87,7 +91,7 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(-2000, 400, 1000), size: { width: 350, height: 50 } }
     },
     { 
-      id: 'JadePinnacle', 
+      id: 'Forensic', 
       modelPath: '/models/islands/island1.glb',
       position: new THREE.Vector3(-1400, -130, -1300), 
       scale: 900,
@@ -95,15 +99,17 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
       text: { position: new THREE.Vector3(-1050, 225, -1300), size: { width: 400, height: 45 } }
     },
   ];
+
+  const { gltfLoader, dracoLoader } = useMemo(() => {
+    const gltfLoader = new GLTFLoader(loadingManager ?? undefined);
+    const dracoLoader = new DRACOLoader(loadingManager ?? undefined);
+    dracoLoader.setDecoderPath('/draco/'); 
+    gltfLoader.setDRACOLoader(dracoLoader);
+    return { gltfLoader, dracoLoader };
+  }, [loadingManager]);
   
   useEffect(() => {
     if (!scene) return;
-
-    const gltfLoader = new GLTFLoader();
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/'); 
-    gltfLoader.setDRACOLoader(dracoLoader);
-
 
     islandData.forEach(island => {
       gltfLoader.load(island.modelPath, (gltf) => {
@@ -130,12 +136,36 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
 
         const modelBoundingBox = new THREE.Box3().setFromObject(model);
 
-        const greenBox = modelBoundingBox.clone().expandByScalar(1);
-        const greenHelper = new THREE.Box3Helper(greenBox, 0x00ff00); 
-        scene.add(greenHelper);
+        // const greenBox = modelBoundingBox.clone().expandByScalar(1);
+        // const greenHelper = new THREE.Box3Helper(greenBox, 0x00ff00); 
+        // scene.add(greenHelper);
 
-        const redBox = modelBoundingBox.clone().expandByScalar(200);
-        const redHelper = new THREE.Box3Helper(redBox, 0xff0000); 
+        // const redBox = modelBoundingBox.clone().expandByScalar(200);
+        // const redHelper = new THREE.Box3Helper(redBox, 0xff0000); 
+        // scene.add(redHelper);
+
+        const greenBox = modelBoundingBox.clone().expandByScalar(1);
+        const greenHelper = new THREE.Box3Helper(greenBox, 0x00ff00); 
+        // "Tag" the green helper
+        greenHelper.name = "green_zone";
+        greenHelper.userData = {
+          box: greenBox,
+          // Sanitize the ID to create a valid URL path
+          path: `/${island.id.replace(/\s+/g, '')}` // "Web Exploitation" -> "/WebExploitation"
+        };
+        greenHelper.visible = false;
+        greenHelper.visible = false;
+        scene.add(greenHelper);
+        
+        const redBox = modelBoundingBox.clone().expandByScalar(300);
+        const redHelper = new THREE.Box3Helper(redBox, 0xff0000); 
+        // "Tag" the red helper
+        redHelper.name = "red_zone";
+        redHelper.userData = {
+          box: redBox,
+          islandName: island.id // Store the full name for the message
+        };
+        redHelper.visible = false;
         scene.add(redHelper);
 
         const boxSize = new THREE.Vector3();
@@ -158,14 +188,15 @@ const IslandManager = ({ scene }: IslandManagerProps) => {
         
         waterCutPlane.rotation.x = -Math.PI / 2;
         
-        scene.add(waterCutPlane);
+        // scene.add(waterCutPlane);
       }); 
 
       const textSprite = createTextSprite(island.id.toUpperCase(), island.text.size);
       textSprite.position.copy(island.text.position);
+      textSprite.name = 'island_text_sprite';
       scene.add(textSprite);
   });
-  }, [scene]);
+  }, [scene, islandData, gltfLoader]);
 
   return null;
 };

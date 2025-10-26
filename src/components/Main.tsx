@@ -1,45 +1,28 @@
-// src/component/Main.tsx
-
 "use client";
 import { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { useAuth } from '@/lib/auth-context'; 
-import Login from './Login';
+import { useAuth } from "@/lib/auth-context";
+import Login from "./Login";
+import PirateLoader from "@/components/loader";
 
 const OceanScene = dynamic(() => import("@/components/Ocean"), { ssr: false });
 
-const AppLoader = () => (
-  <div className="flex items-center justify-center min-h-screen bg-gray-900">
-    <p className="text-white text-2xl">Initializing Session...</p>
-  </div>
-);
-
 export default function Main() {
-  const { isLoggedIn, loading } = useAuth(); 
+  const { isLoggedIn, loading } = useAuth();
   const [isSceneLoaded, setIsSceneLoaded] = useState(false);
 
   const handleSceneLoad = useCallback(() => {
     setIsSceneLoaded(true);
   }, []);
 
-  if (loading) {
-    return <AppLoader />;
-  }
+  if (loading) return <PirateLoader />;
 
-  if (!isLoggedIn) {
-    return <Login />;
-  }
+  if (!isLoggedIn) return <Login useLoader />;
 
   return (
     <main className="h-full w-full relative">
-      <OceanScene onLoaded={handleSceneLoad} /> 
-
-      {!isSceneLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <p className="text-white text-2xl">Loading Scene...</p>
-        </div>
-      )}
-
+      {!isSceneLoaded && <PirateLoader onLoadComplete={() => setIsSceneLoaded(true)} />}
+      <OceanScene onLoaded={handleSceneLoad} />
     </main>
   );
 }

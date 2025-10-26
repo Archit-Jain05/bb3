@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
@@ -11,6 +12,7 @@ import { DomainWiseLeaderBoard } from './DomainWiseLeaderBoard';
 import NavIcon from './NavIcon';
 import Leaderboard from './Leaderboard';
 import IslandManager from './IslandManager';
+import { useLoading } from '@/app/contexts/LoadingContext';
 
 const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -29,11 +31,42 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
 
   const controls = useRef({ forward: false, backward: false, left: false, right: false });
 
+  const [loadingManager] = useState(() => new THREE.LoadingManager());
+  const isLoadingComplete = useRef(false);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const [showWarning, setShowWarning] = useState(false);
+  const [warningText, setWarningText] = useState("");
+  const isNavigating = useRef(false);
+
+  const { setLoading } = useLoading();
+
+  useEffect(() => {
+    if (pathname === '/') {
+      isNavigating.current = false;
+    }
+  }, [pathname]);
+
   useEffect(() => {
     const currentMount = mountRef.current;
     if (!currentMount || threeObjectsRef.current) {
       return;
     }
+
+    loadingManager.onLoad = () => {
+      console.log('--- ALL ASSETS ARE LOADED ---');
+      isLoadingComplete.current = true;
+      setInitialized(true);
+      if (onLoaded) onLoaded();
+
+      if (currentMount) {
+        currentMount.focus();
+      }
+      if (threeObjectsRef.current) {
+        threeObjectsRef.current.orbitControls.enabled = true;
+      }
+    };
 
     // --- SCENE SETUP (No changes here) ---
     const scene = new THREE.Scene();
@@ -63,7 +96,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     const water = new Water(waterGeometry, {
         textureWidth: 512,
         textureHeight: 512,
-        waterNormals: new THREE.TextureLoader().load('/waternormals.jpg', (texture) => {
+        waterNormals: new THREE.TextureLoader(loadingManager).load('/waternormals.jpg', (texture) => {
             texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
         }),
         sunDirection: directionalLight.position.clone().normalize(),
@@ -80,8 +113,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     orbitControls.enableRotate = false;
     orbitControls.enableZoom = false;
     orbitControls.enablePan = false;
-    orbitControls.enableDamping = true;
-    orbitControls.dampingFactor = 0.08;
+    orbitControls.enableDamping = false;
     orbitControls.enabled = false;
     
     threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
@@ -90,14 +122,22 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     // We define the loop and its constants here, but we DON'T start it yet.
     const clock = new THREE.Clock();
     let animationFrameId: number;
-    const MOVE_SPEED = 100.0; 
-    const TURN_SPEED = 1.2;
+    const MOVE_SPEED = 200.0; 
+    const TURN_SPEED = 1.8;
     const SHIP_BASE_Y = -1.5;
+
+    const boatPosition = new THREE.Vector3();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      let deltaTime = clock.getDelta();
+      
+      if (!isLoadingComplete.current) {
+        threeObjectsRef.current?.renderer.render(threeObjectsRef.current.scene, threeObjectsRef.current.camera);
+        return;
+      }
 
+      let deltaTime = clock.getDelta();
+      
       const three = threeObjectsRef.current;
       const ship = shipModelRef.current;
       if (!three || !ship) return;
@@ -112,29 +152,63 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       
       ship.position.y = SHIP_BASE_Y + Math.sin(clock.getElapsedTime() * 0.7) * 0.05;
       
-      const shipWorldPos = new THREE.Vector3();
-      ship.getWorldPosition(shipWorldPos);
+      ship.getWorldPosition(boatPosition);
+
+      let inGreenZone = false;
+      let inRedZone = false;
+      let currentWarning = "";
+
+      three.scene.traverse((child) => {
+        // Stop checking if we're already navigating
+        if (isNavigating.current) return;
+
+        if (child.name === "green_zone" && child.userData.box) {
+          if ((child.userData.box as THREE.Box3).containsPoint(boatPosition)) {
+            inGreenZone = true;
+            isNavigating.current = true; 
+            setLoading(true);
+            router.push(child.userData.path);
+          }
+        }
+
+        if (child.name === "red_zone" && child.userData.box) {
+          if ((child.userData.box as THREE.Box3).containsPoint(boatPosition)) {
+            inRedZone = true;
+            currentWarning = `Move a little more ahead to enter the ${child.userData.islandName} island.`;
+          }
+        }
+      });
+
+      // Show warning only if in red zone AND NOT also in green zone
+      if (inRedZone && !inGreenZone) {
+        setWarningText(currentWarning);
+        setShowWarning(true);
+      } else {
+        setShowWarning(false);
+      }
       
       const followOffset = new THREE.Vector3(0, 20, -50);
       const desiredOffset = followOffset.clone().applyQuaternion(ship.quaternion);
-      const desiredCamPos = shipWorldPos.clone().add(desiredOffset);
-      const lookAtPos = shipWorldPos.clone().add(new THREE.Vector3(0, 10, 0));
+      const desiredCamPos = boatPosition.clone().add(desiredOffset);
+      const lookAtPos = boatPosition.clone().add(new THREE.Vector3(0, 10, 0));
  
-      const offset = new THREE.Vector3();
-      if (isDragging) offset.set(mouseX * 15, mouseY * 10, 0);
+      // const offset = new THREE.Vector3();
+      // if (isDragging) offset.set(mouseX * 15, mouseY * 10, 0);
 
       const CAMERA_DAMPING = 5.0;
       const lerpFactor = 1.0 - Math.exp(-CAMERA_DAMPING * deltaTime);
 
-      three.camera.position.lerp(desiredCamPos.clone().add(offset), lerpFactor);
-      three.orbitControls.target.lerp(lookAtPos.clone().add(offset), lerpFactor);
+      // three.camera.position.lerp(desiredCamPos.clone().add(offset), lerpFactor);
+      // three.orbitControls.target.lerp(lookAtPos.clone().add(offset), lerpFactor);
+      three.camera.position.lerp(desiredCamPos.clone(), lerpFactor);
+      three.orbitControls.target.lerp(lookAtPos.clone(), lerpFactor);
       
       three.orbitControls.update();
       three.renderer.render(three.scene, three.camera);
     };
 
     function handleKeyDown (e: KeyboardEvent) {
-      if (!shipModelRef.current) return;
+      if (!isLoadingComplete.current || !shipModelRef.current) return;
       switch (e.key) {
         case 'ArrowUp': controls.current.forward = true; break;
         case 'ArrowDown': controls.current.backward = true; break;
@@ -143,7 +217,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       }
     };
     function handleKeyUp (e: KeyboardEvent) {
-      if (!shipModelRef.current) return;
+      if (!isLoadingComplete.current || !shipModelRef.current) return;
       switch (e.key) {
         case 'ArrowUp': controls.current.forward = false; break;
         case 'ArrowDown': controls.current.backward = false; break;
@@ -153,8 +227,8 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     };
 
     // --- MODEL LOADING & STARTING THE APP ---
-    const gltfLoader = new GLTFLoader();
-    const dracoLoader = new DRACOLoader();
+    const gltfLoader = new GLTFLoader(loadingManager);
+    const dracoLoader = new DRACOLoader(loadingManager);
     dracoLoader.setDecoderPath('/draco/');
     gltfLoader.setDRACOLoader(dracoLoader);
     gltfLoader.load(
@@ -172,36 +246,38 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
         scene.add(model);
         shipModelRef.current = model;
 
-        if (currentMount) {
-            currentMount.focus();
+        const three = threeObjectsRef.current; 
+        if (three) {
+            const initialShipPos = new THREE.Vector3();
+            model.getWorldPosition(initialShipPos); 
+
+            const followOffset = new THREE.Vector3(0, 20, -50); 
+            const initialOffset = followOffset.clone().applyQuaternion(model.quaternion); 
+            const initialCamPos = initialShipPos.clone().add(initialOffset);
+            const initialLookAtPos = initialShipPos.clone().add(new THREE.Vector3(0, 10, 0));
+
+            three.camera.position.copy(initialCamPos);
+            three.orbitControls.target.copy(initialLookAtPos);
+            three.orbitControls.update();
         }
-
-        threeObjectsRef.current!.orbitControls.enabled = true;
-
-        window.addEventListener('keydown', handleKeyDown);
-        window.addEventListener('keyup', handleKeyUp);
-        animate(); 
-        
-        setInitialized(true);
-        if (onLoaded) onLoaded();
       },
       undefined,
       (error) => { console.error("FATAL ERROR: Failed to load ship model!", error); }
     );
 
-    let isDragging = false;
-    let mouseX = 0, mouseY = 0;
-    const onMouseDown = (e: MouseEvent) => { isDragging = true; };
-    const onMouseUp = (e: MouseEvent) => { isDragging = false; };
-    const onMouseMove = (e: MouseEvent) => {
-      if (!isDragging) return;
-      const { innerWidth, innerHeight } = window; mouseX = (e.clientX / innerWidth - 0.5) * -10;
-      const rawY = (e.clientY / innerHeight - 0.5) * 10; mouseY = Math.max(0, Math.min(rawY, 20));
-    };
+    // let isDragging = false;
+    // let mouseX = 0, mouseY = 0;
+    // const onMouseDown = (e: MouseEvent) => { isDragging = true; };
+    // const onMouseUp = (e: MouseEvent) => { isDragging = false; };
+    // const onMouseMove = (e: MouseEvent) => {
+    //   if (!isDragging) return;
+    //   const { innerWidth, innerHeight } = window; mouseX = (e.clientX / innerWidth - 0.5) * -10;
+    //   const rawY = (e.clientY / innerHeight - 0.5) * 10; mouseY = Math.max(0, Math.min(rawY, 20));
+    // };
 
-    currentMount.addEventListener('mousedown', onMouseDown);
-    currentMount.addEventListener('mouseup', onMouseUp);
-    currentMount.addEventListener('mousemove', onMouseMove);
+    // currentMount.addEventListener('mousedown', onMouseDown);
+    // currentMount.addEventListener('mouseup', onMouseUp);
+    // currentMount.addEventListener('mousemove', onMouseMove);
     
     const onWindowResize = () => {
       const three = threeObjectsRef.current;
@@ -212,14 +288,19 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     };
     window.addEventListener('resize', onWindowResize);
 
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    animate();
+
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', onWindowResize);
-      currentMount.removeEventListener('mousedown', onMouseDown);
-      currentMount.removeEventListener('mouseup', onMouseUp);
-      currentMount.removeEventListener('mousemove', onMouseMove);
+      // currentMount.removeEventListener('mousedown', onMouseDown);
+      // currentMount.removeEventListener('mouseup', onMouseUp);
+      // currentMount.removeEventListener('mousemove', onMouseMove);
       
       if (currentMount && renderer.domElement) {
         currentMount.removeChild(renderer.domElement);
@@ -227,13 +308,14 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       threeObjectsRef.current = null;
       shipModelRef.current = null;
     };
-  }, [onLoaded]); 
+  }, [onLoaded, loadingManager, router, pathname, setLoading]); 
   
   return (
     <div ref={mountRef} tabIndex={0} style={{ width: '100%', height: '100vh', overflow: 'hidden' }}>
       {isInitialized && threeObjectsRef.current && (
         <>
           <SkyManager 
+            loadingManager={loadingManager}
             scene={threeObjectsRef.current.scene} 
             water={threeObjectsRef.current.water}
             ambientLight={threeObjectsRef.current.ambientLight} 
@@ -241,10 +323,29 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
             sky={threeObjectsRef.current.sky}
             renderer={threeObjectsRef.current.renderer}
           />
-          <IslandManager scene={threeObjectsRef.current.scene}/>
+          <IslandManager scene={threeObjectsRef.current.scene} loadingManager={loadingManager}/>
           <DomainWiseLeaderBoard />
           <Leaderboard />
           <NavIcon/>
+
+          <div style={{
+            position: 'absolute',
+            bottom: '10vh',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '12px 24px',
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            color: 'white',
+            borderRadius: '8px',
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '18px',
+            opacity: showWarning ? 1 : 0,
+            transition: 'opacity 0.3s ease-in-out',
+            pointerEvents: 'none',
+            zIndex: 100
+          }}>
+            {warningText}
+          </div>
         </>
       )}
     </div>

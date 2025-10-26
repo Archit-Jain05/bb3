@@ -1,94 +1,156 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useAuth } from '@/lib/auth-context'; 
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import PirateLoader from "@/components/loader";
+import { useAuth } from "@/lib/auth-context"; 
+import { useRouter } from "next/navigation";
 
-export default function Login() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const { login } = useAuth(); 
+interface PirateLoginProps {
+  useLoader?: boolean; 
+}
+
+export default function PirateLogin({ useLoader = false }: PirateLoginProps) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const parrotRef = useRef<HTMLDivElement>(null);
+
+  const { login } = useAuth();
   const router = useRouter();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const [crewName, setCrewName] = useState("");
+  const [codeOfSea, setCodeOfSea] = useState("");
+  const [showLoader, setShowLoader] = useState(useLoader);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!showLoader) {
+      gsap.fromTo(
+        formRef.current,
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 1.2, delay: 0.6, ease: "power2.out" }
+      );
+
+      if (parrotRef.current) {
+        gsap.to(parrotRef.current, {
+          y: -15,
+          duration: 4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
+    }
+  }, [showLoader]);
+
+  const handleSetSail = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    gsap.to(buttonRef.current, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+
+    if (!crewName || !codeOfSea) return;
+
     setLoading(true);
+    setError("");
 
     try {
-      const response = await fetch('/api/ctf/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name: username, password: password }),
+      const response = await fetch("/api/ctf/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: crewName, password: codeOfSea }),
       });
 
       setLoading(false);
-      
+
       if (response.ok) {
-        login(); 
+        login();
+        setCrewName("");
+        setCodeOfSea("");
       } else {
-        const errorData = await response.json();
-        const errorMessage = errorData.error || 'Invalid credentials or server error.';
-        setError(`Login Failed: ${errorMessage}`);
+        const data = await response.json();
+        setError(data.error || "Invalid credentials or server error.");
       }
     } catch (err) {
       setLoading(false);
-      setError('Network error: Could not connect to the proxy service.');
+      setError("Network error: Could not connect to the server.");
       console.error(err);
     }
   };
 
-return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900">
-      <div className="w-full max-w-md p-8 space-y-6 bg-gray-800 rounded-xl shadow-lg">
-        <h2 className="text-3xl font-bold text-center text-white">CTF Login</h2>
-        
-        {error && <p className="text-red-400 text-center">{error}</p>}
+  return (
+    <>
+      {showLoader && <PirateLoader onLoadComplete={() => setShowLoader(false)} />}
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label htmlFor="username" className="block text-sm font-medium text-gray-300">
-              Username
-            </label>
-            <input
-              id="username"
-              type="text"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={loading}
-              className="w-full px-4 py-2 mt-1 text-gray-900 bg-gray-200 border border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
+      <div
+        className={`relative min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat p-6 transition-opacity duration-700 ${
+          showLoader ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+        style={{ backgroundImage: `url('/assets/ship.jpg')` }}
+      >
+        <div className="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-300">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-              className="w-full px-4 py-2 mt-1 text-gray-900 bg-gray-200 border border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
+        <div ref={parrotRef} className="absolute top-16 left-8 animate-parrot">
+          <img src="/assets/parrot.png" alt="Parrot" className="h-40 w-40 opacity-90 drop-shadow-lg" />
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2 text-white font-semibold rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 transition duration-150"
+        <div className="relative z-10 w-full max-w-2xl text-center font-serif">
+          <h1 className="text-6xl md:text-7xl text-yellow-300 font-black drop-shadow-lg animate-pirateGlow">
+            Ahoy, Matey!
+          </h1>
+          <p className="mt-3 text-lg md:text-xl text-amber-200 font-semibold drop-shadow-md">
+            Enter your Name and Secret
+          </p>
+          <div className="h-1 w-40 mx-auto mt-6 bg-gradient-to-r from-yellow-300 via-amber-400 to-amber-600 rounded-full shadow-lg"></div>
+
+          {error && <p className="text-white mt-4">{error}</p>}
+
+          <form
+            ref={formRef}
+            onSubmit={handleSetSail}
+            className="relative mt-12 bg-amber-900/90 border-4 border-amber-700 rounded-xl p-10 shadow-2xl backdrop-blur-md"
           >
-            {loading ? 'Logging In...' : 'Log In'}
-          </button>
-        </form>
+            <div className="absolute top-3 right-4 text-2xl opacity-40">☠</div>
+
+            <div className="mb-6 text-left">
+              <label className="block text-sm font-bold text-amber-100 mb-3 uppercase tracking-wider">
+                Pirate's Name
+              </label>
+              <input
+                id="crewName"
+                value={crewName}
+                onChange={(e) => setCrewName(e.target.value)}
+                placeholder="Enter your username..."
+                disabled={loading}
+                className="w-full px-4 py-3 bg-amber-950/70 border-2 border-amber-600 rounded-lg text-amber-100 placeholder-amber-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500 focus:ring-opacity-50 transition-all font-semibold"
+              />
+            </div>
+
+            <div className="mb-8 text-left">
+              <label className="block text-sm font-bold text-amber-100 mb-3 uppercase tracking-wider">
+                Pirate's Secret
+              </label>
+              <input
+                id="codeOfSea"
+                type="password"
+                value={codeOfSea}
+                onChange={(e) => setCodeOfSea(e.target.value)}
+                placeholder="Enter the password..."
+                disabled={loading}
+                className="w-full px-4 py-3 bg-amber-950/70 border-2 border-amber-600 rounded-lg text-amber-100 placeholder-amber-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-500 focus:ring-opacity-50 transition-all font-semibold"
+              />
+            </div>
+
+            <button
+              ref={buttonRef}
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 px-6 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-700 text-amber-950 font-bold text-lg rounded-lg uppercase tracking-widest border-2 border-amber-400 shadow-lg hover:shadow-amber-600/60 active:scale-95 transition-all"
+            >
+              {loading ? "Logging In..." : "Set Sail"}
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -2,8 +2,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Pirata_One } from 'next/font/google'; 
-import { useState, useEffect } from 'react';
-import { CloudFlyIn } from './Cloud';
+import { useLoading } from '@/app/contexts/LoadingContext';
 
 const pirata = Pirata_One({
   subsets: ['latin'],
@@ -19,10 +18,10 @@ interface MapPoint {
 }
 
 const mapPoints: MapPoint[] = [
-    { id: 1, title: 'Cryptography ', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Crypto' },
-    { id: 2, title: 'Steganography', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/Stego' },
-    { id: 3, title: 'Web Exploitation', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/Web' },
-    { id: 4, title: 'Open source intelligence (OSINT)', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/Osint' },
+    { id: 1, title: 'Cryptography ', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Cryptography' },
+    { id: 2, title: 'Steganography', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/Stegnography' },
+    { id: 3, title: 'Web Exploitation', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/WebExploitation' },
+    { id: 4, title: 'OHSINT', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/Ohsint' },
     { id: 5, title: 'Reverse Engineering', icon: '/map-assets/volcano.svg', position: { top: '35%', left: '14%' }, targetPage: '/Reverse' },
     { id: 6, title: 'Digital Forensics', icon: '/map-assets/fort.svg', position: { top: '10%', left: '30%' }, targetPage: '/Forensic' },
     { id: 7, title: 'General', icon: '/map-assets/skull.svg', position: { top: '14%', left: '55%' }, targetPage: '/General' },
@@ -36,21 +35,11 @@ interface InteractiveMapProps {
 
 const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
   const router = useRouter();
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [targetPage,setTargetPage]=useState("");
-  useEffect(() => {
-    if (isVisible) {
-      const timer = setTimeout(() => setIsAnimating(true), 10);
-      return () => clearTimeout(timer);
-    } else {
-      setIsAnimating(false);
-    }
-  }, [isVisible]);
+  const { setLoading } = useLoading();
 
   const handlePointClick = (pageUrl: string) => {
-    setTargetPage(pageUrl);
-    setIsTransitioning(true);
+    setLoading(true);
+    router.push(pageUrl);
   };
 
   if (!isVisible) {

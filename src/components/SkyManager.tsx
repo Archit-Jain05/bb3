@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
@@ -14,6 +14,7 @@ interface SkyManagerProps {
   directionalLight: THREE.DirectionalLight | null; 
   sky: Sky | null;
   renderer: THREE.WebGLRenderer | null;
+  loadingManager: THREE.LoadingManager | null;
 }
 
 // Helper function for linear change of sky
@@ -21,12 +22,12 @@ const lerp = (start: number, end: number, amt: number) => {
   return (1 - amt) * start + amt * end;
 };
 
-const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, renderer }: SkyManagerProps) => {
+const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, renderer, loadingManager }: SkyManagerProps) => {
 
   const weatherConfig = {
-    morning: { turbidity: 8, rayleigh: 2, mieCoefficient: 0.005, mieDirectionalG: 0.9, elevation: 8, azimuth: 180, sunColor: 0xffffff, ambientIntensity: 0.5, directionalIntensity: 0.8, exposure: 0.5},
-    sunset: { turbidity: 22, rayleigh: 15, mieCoefficient: 0.01, mieDirectionalG: 0.7, elevation: 1.5, azimuth: 180, sunColor: 0xff0000 , ambientIntensity: 0.3, directionalIntensity: 0.6, exposure: 0.4},
-    night: { turbidity: 4, rayleigh: 3, mieCoefficient: 0, mieDirectionalG: 0, elevation: -90, azimuth: 180, sunColor: 0x222222, ambientIntensity: 0.25, directionalIntensity: 0.4, exposure: 0.45 },
+    morning: { turbidity: 8, rayleigh: 2, mieCoefficient: 0.005, mieDirectionalG: 0.9, elevation: 8, azimuth: 180, sunColor: 0xffffff, ambientIntensity: 0.5, directionalIntensity: 0.8, exposure: 0.5, textColor: 0x673A2F},
+    sunset: { turbidity: 22, rayleigh: 15, mieCoefficient: 0.01, mieDirectionalG: 0.7, elevation: 1.5, azimuth: 180, sunColor: 0xff0000 , ambientIntensity: 0.3, directionalIntensity: 0.6, exposure: 0.4, textColor: 0xffffff},
+    night: { turbidity: 4, rayleigh: 3, mieCoefficient: 0, mieDirectionalG: 0, elevation: -90, azimuth: 180, sunColor: 0x222222, ambientIntensity: 0.25, directionalIntensity: 0.4, exposure: 0.45, textColor: 0xffffff},
   };
 
   // State and refs for managing transitions of sky
@@ -39,10 +40,14 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
   const starsRef = useRef<THREE.Points | null>(null);
   const moonRef = useRef<THREE.Sprite | null>(null);
 
+  const textureLoader = useMemo(() => {
+    return new THREE.TextureLoader(loadingManager ?? undefined);
+  }, [loadingManager]);
+
   // Function to determine the state based on the current time
   const getStateForCurrentTime = (): WeatherState => {
     const hour = new Date().getHours();
-    if (hour >= 8 && hour < 12) return 'morning';
+    if (hour >= 0 && hour < 12) return 'morning';
     if (hour >= 12 && hour < 16) return 'sunset';
     return 'night';
   };
@@ -55,8 +60,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
     const sun = new THREE.Vector3();
     sunRef.current = sun;
     
-    const loader = new THREE.TextureLoader();
-    const moonTexture = loader.load('/textures/moon.png');
+    const moonTexture = textureLoader.load('/textures/moon.png');
     const moonMaterial = new THREE.SpriteMaterial({ map: moonTexture, transparent: true, depthWrite: false });
     
     const moon = new THREE.Sprite(moonMaterial);
@@ -113,7 +117,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
       moonMaterial.map?.dispose();
       moonMaterial.dispose();
     };
-  }, [scene]);
+  }, [scene, textureLoader]);
 
   // Effect for animating the transition between states
   useEffect(() => {
@@ -167,6 +171,20 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
             renderer.toneMappingExposure = lerp(sourceParams.exposure, targetParams.exposure, progress);
         }
 
+        const sourceTextColor = new THREE.Color(sourceParams.textColor);
+        const targetTextColor = new THREE.Color(targetParams.textColor);
+        const currentTextColor = new THREE.Color().lerpColors(sourceTextColor, targetTextColor, progress);
+
+        if (scene) {
+          scene.traverse((child) => {
+            if (child.name === 'island_text_sprite' && child instanceof THREE.Sprite) {
+              if (child.material instanceof THREE.SpriteMaterial) {
+                child.material.color.copy(currentTextColor);
+              }
+            }
+          });
+        }
+
         if (scene) {
           const bgColor = new THREE.Color().lerpColors(
             new THREE.Color(sourceParams.sunColor),
@@ -211,7 +229,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [sourceState, targetState, water, ambientLight, directionalLight, renderer]); 
+  }, [sourceState, targetState, water, ambientLight, directionalLight, renderer, scene]); 
 
   // Effect for checking the time and triggering state changes
   useEffect(() => {
