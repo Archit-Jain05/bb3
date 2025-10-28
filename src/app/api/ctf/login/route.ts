@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         const response = NextResponse.json({ success: true });
         response.headers.append(
             'Set-Cookie',
-            `${sessionCookie}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=36000`
+            `${sessionCookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=36000`
         );
 
         return response;

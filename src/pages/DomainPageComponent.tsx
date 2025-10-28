@@ -8,7 +8,7 @@ import Challenge, { ChallengeData } from '@/components/Challenge';
 import { useRouter } from 'next/navigation';
 
 interface DomainPageComponentProps {
-  domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stego' | 'Web';
+  domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stegno' | 'Web';
 }
 
 interface BackendChallenge {
@@ -49,7 +49,7 @@ const islandTitles: Record<string, string> = {
   Crypto: "Cryptography",
   Stego: "Stegnography",
   Forensic: "Forensic",
-  Osint: "Ohsint",
+  Ohsint: "Ohsint",
   Reverse: "Reverse",
   General: "General",
   Web: "WebExploitation"

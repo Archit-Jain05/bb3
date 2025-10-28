@@ -2,7 +2,7 @@
   "Cryptography": [
     {
       "id": "crypto-1",
-      "title": "Test Challenge 3"
+      "title": "Crypto Question 1"
     },
     {
       "id": "crypto-2",
@@ -28,7 +28,7 @@
   "Stegnography": [
     {
       "id": "stego-1",
-      "title": "Test Challenge 7"
+      "title": "Hidden in Plain Sight"
     },
     {
       "id": "stego-2",
@@ -54,7 +54,7 @@
   "WebExploitation": [
     {
       "id": "web-1",
-      "title": "Test Challenge 2"
+      "title": "Web Challenge 1"
     },
     {
       "id": "web-2",
@@ -76,7 +76,7 @@
   "Ohsint": [
     {
       "id": "osint-1",
-      "title": "Test Challenge 1"
+      "title": "Ohsint Challenge 1"
     },
     {
       "id": "osint-2",
@@ -102,7 +102,7 @@
   "Reverse": [
     {
       "id": "reverse-1",
-      "title": "Test Challenge 8"
+      "title": "Reverse Challenge 1"
     },
     {
       "id": "reverse-2",
@@ -124,7 +124,7 @@
   "Forensic": [
     {
       "id": "forensic-1",
-      "title": "Test Challenge 6"
+      "title": "Forensic Question 1"
     },
     {
       "id": "forensic-2",
@@ -150,7 +150,7 @@
   "General": [
     {
       "id": "general-1",
-      "title": "Test Challenge 5"
+      "title": "General Question 1"
     },
     {
       "id": "general-2",
