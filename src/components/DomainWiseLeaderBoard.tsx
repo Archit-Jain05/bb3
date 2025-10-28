@@ -23,9 +23,9 @@ type DomainItem = {
 const fetcher = (url: string) => fetch(url).then(res => res.json());
 
 const domainConfig: Record<string, { color: string; icon: string }> = {
-    "Ohsint":  { color: 'green',  icon: '/icons/forensics.svg' },
+    "Ohsint":  { color: 'blue',  icon: '/icons/forensics.svg' },
     "Web":     { color: 'blue',   icon: '/icons/web.svg' },
-    "Crypto":  { color: 'gold',   icon: '/icons/crypto.svg' },
+    "Crypto":  { color: 'blue',   icon: '/icons/crypto.svg' },
     "Default": { color: 'yellow', icon: '/icons/treasure.png' }
 };
 
@@ -163,8 +163,8 @@ export function DomainWiseLeaderBoard() {
             )}
 
             {click &&
-                <div ref={popupRef} className={`fixed mt-2 mb-2 py-10 top-1 right-5 bg-[url('/scroll.jpg')] shadow-2xl text-black p-3 w-[500px] max-h-[97vh] bg-no-repeat z-[1000] rounded-lg transform transition-transform duration-500 ${click ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`} style={{ fontFamily: "'IM Fell English SC', serif" }}>
-                    <p className="font-bold text-xl mx-25">The Plank — Domain Standings</p>
+                <div ref={popupRef} className={`fixed mt-2 mb-2 py-10 top-1 right-5 bg-[url('/scroll.jpg')] bg-cover shadow-2xl text-black p-3 w-[500px] max-h-[97vh] bg-no-repeat z-[1000] cursor-default rounded-lg transform transition-transform duration-500 ${click ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`} style={{ fontFamily: "'IM Fell English SC', serif" }}>
+                    <p className="font-bold text-xl mx-25 text-white">The Plank — Domain Standings</p>
                     <button className="absolute border-solid border-white border-2 w-7 h-7 rounded-[50%] p-0.5 top-1 right-2 text-white hover:text-white hover:bg-[rgba(255,0,0,0.5)] m-3" onClick={() => setClick(false)}>&times;</button>
                     
                     <div className="grid grid-cols-1 grid-rows-8">
@@ -176,17 +176,17 @@ export function DomainWiseLeaderBoard() {
                         {DomainWiseLeaderBoardData.map((domain, index) => (
                             <div key={index} className="flex flex-col gap-2 py-3 border-b border-[rgba(0,0,0,0.1)] last:border-none">
                                 <div className="flex items-center justify-between px-2">
-                                    <p className="font-bold text-lg">{domain.Domain}</p>
+                                    <p className="font-bold text-lg text-white">{domain.Domain}</p>
                                     <p className="font-bold text-lg text-white">Your Score: <span className="font-bold text-lg text-white">{domain.Individual}</span></p>
                                 </div>
                                 <div className="relative h-6 bg-gray-400 rounded-lg shadow-md mx-2 overflow-hidden hover:scale-[1.02] transition-transform duration-200">
-                                    <div className="h-6 rounded-lg absolute top-0 left-0 transition-all duration-500 ease-out" style={{ width: mounted ? `${domain.Topper / domain.total * 100}%` : '0%', backgroundColor: colorMap[domain.color]?.light || '#e5e7eb', }} />
-                                    <div className="h-6 rounded-lg absolute flex justify-end top-0 left-0 transition-all duration-500 ease-out z-10" style={{ width: mounted ? `${domain.Individual / domain.total * 100}%` : '0%', backgroundColor: colorMap[domain.color]?.dark || '#f59e0b', }} />
+                                    <div className="h-6 rounded-lg absolute top-0 left-0 transition-all duration-500 ease-out" style={{ width: mounted ? `${domain.Topper / domain.total * 100}%` : '0%', backgroundColor: colorMap['blue']?.light || '#e5e7eb', }} />
+                                    <div className="h-6 rounded-lg absolute flex justify-end top-0 left-0 transition-all duration-500 ease-out z-10" style={{ width: mounted ? `${domain.Individual / domain.total * 100}%` : '0%', backgroundColor: colorMap['blue']?.dark || '#f59e0b', }} />
                                     {domain.icon && (
                                         <div style={{
-                                            position: 'absolute', left: `clamp(23px, ${percent(domain.Individual, domain.total)}%, calc(100% - 23px))`,
-                                            top: '50%', transform: 'translate(-50%, -50%)', zIndex: 11, }}>
-                                            <Image src={domain.icon} alt={`${domain.Domain} icon`} width={45} height={45} />
+                                            position: 'absolute', left: `clamp(23px, ${percent(domain.Individual, domain.total)}%, calc(100% - 20px))`,
+                                            top: '50%', transform: 'translate(-50%, -50%)', zIndex: 12, height:'full'}}>
+                                            <Image src={domain.icon} alt={`${domain.Domain} icon`} width={50} height={50} />
                                         </div>
                                     )}
                                 </div>
