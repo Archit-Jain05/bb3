@@ -1,63 +1,43 @@
 "use client";
-
-import { useState } from "react";
-import Image from "next/image";
+import { motion } from "framer-motion";
 import "./TreasureChest.css";
 
 interface TreasureChestProps {
   points?: number;
   players?: number;
+  visible?: boolean;
 }
 
 export default function TreasureChest({
   points = 100,
-  players = 1,
+  players = 0,
+  visible = false,
 }: TreasureChestProps) {
-  const [isOpen, setIsOpen] = useState(false);
 
-  const handleToggle = () => setIsOpen((v) => !v);
+  if (!visible) return null; // Hide when not triggered ✅
 
   return (
-    <div className="treasure-chest-wrapper">
-      <button
-        onClick={handleToggle}
-        aria-pressed={isOpen}
-        title={isOpen ? "Close" : "Open"}
-        className="treasure-chest-button"
+    <>
+      {/* Points Popup - Top Left */}
+      <motion.div
+        className="points-popup"
+        initial={{ opacity: 0, y: -20, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 120 }}
       >
-        <Image
-          src={isOpen ? "/assets/chest-open.png" : "/assets/chest-closed.png"}
-          alt={isOpen ? "Open chest" : "Closed chest"}
-          width={120}
-          height={120}
-          className="treasure-chest-image"
-        />
-      </button>
+        ✨ <strong> Points</strong>
+      </motion.div>
 
-      {isOpen && (
-        <div className="treasure-popup">
-          <div className="treasure-popup-content">
-            <div className="treasure-popup-header">
-              <div className="treasure-popup-points">
-                <span className="sparkles-icon">✨</span>
-                <strong>+{points} Points</strong>
-              </div>
-              <button
-                onClick={handleToggle}
-                aria-label="Close"
-                className="treasure-popup-close"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="treasure-popup-info">
-              <div className="treasure-popup-label">Players tried</div>
-              <div className="treasure-popup-value">{players.toLocaleString()}</div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      {/* Players Popup - Top Right */}
+      <motion.div
+        className="players-popup"
+        initial={{ opacity: 0, y: -20, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 120, delay: 0.1 }}
+      >
+        <span className="players-label">Players tried:</span>
+        <strong>{players.toLocaleString()}</strong>
+      </motion.div>
+    </>
   );
 }
