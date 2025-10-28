@@ -1,13 +1,73 @@
 'use client';
 
 import * as THREE from 'three';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { disposeSceneObjects } from '@/lib/threeDisposer';
+
+const islandData = [
+  { 
+    id: 'Cryptography', 
+    modelPath: '/models/islands/island1.glb',
+    position: new THREE.Vector3(100, -130, -3000), 
+    scale: 800,
+    rotation: new THREE.Euler(-1.58, 0, -0.22),
+    text: { position: new THREE.Vector3(500, 200, -3000), size: { width: 450, height: 70 } }
+  },
+  { 
+    id: 'Web Exploitation', 
+    modelPath: '/models/islands/island2.glb',
+    position: new THREE.Vector3(2800, 40, -2000), 
+    scale: 30,
+    rotation: new THREE.Euler(0, 10, 0),
+    text: { position: new THREE.Vector3(2800, 275, -2000), size: { width: 400, height: 70 } }
+  },
+  { 
+    id: 'Ohsint', 
+    modelPath: '/models/islands/island3.glb',
+    position: new THREE.Vector3(3800, 0.5, 1100), 
+    scale: 10,
+    rotation: new THREE.Euler(0, 0, 0),
+    text: { position: new THREE.Vector3(3800, 425, 1100), size: { width: 600, height: 70 } }
+  },
+  { 
+    id: 'General', 
+    modelPath: '/models/islands/island4.glb',
+    position: new THREE.Vector3(1800, 0.5, 4800), 
+    scale: 200,
+    rotation: new THREE.Euler(0, 0, 0),
+    text: { position: new THREE.Vector3(2100, 400, 4800), size: { width: 600, height: 75 } }
+  },
+  { 
+    id: 'Reverse', 
+    modelPath: "/models/islands/island2.glb",
+    position: new THREE.Vector3(-1200, 0.5, 4000), 
+    scale: 30,
+    rotation: new THREE.Euler(0,-10,0),
+    text: { position: new THREE.Vector3(-1100, 275, 4000), size: { width: 400, height: 50 } }
+  },
+  { 
+    id: 'Stegnography', 
+    modelPath: "/models/islands/island3.glb",
+    position: new THREE.Vector3(-2000, 0.5, 1000), 
+    scale: 10,
+    rotation: new THREE.Euler(0,0,0),
+    text: { position: new THREE.Vector3(-2000, 400, 1000), size: { width: 350, height: 50 } }
+  },
+  { 
+    id: 'Forensic', 
+    modelPath: '/models/islands/island1.glb',
+    position: new THREE.Vector3(-1400, -130, -1300), 
+    scale: 900,
+    rotation: new THREE.Euler(-1.58, 0, -0.22),
+    text: { position: new THREE.Vector3(-1050, 225, -1300), size: { width: 400, height: 45 } }
+  },
+];
 
 function createTextSprite(message: string, size: { width: number, height: number }) {
   const fontface = 'Arial';
-  const fontsize = 100; // High resolution for the canvas texture
+  const fontsize = 100; 
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
   
@@ -41,64 +101,7 @@ interface IslandManagerProps {
 }
 
 const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
-  const islandData = [
-    { 
-      id: 'Cryptography', 
-      modelPath: '/models/islands/island1.glb',
-      position: new THREE.Vector3(100, -130, -3000), 
-      scale: 800,
-      rotation: new THREE.Euler(-1.58, 0, -0.22),
-      text: { position: new THREE.Vector3(500, 200, -3000), size: { width: 450, height: 70 } }
-    },
-    { 
-      id: 'Web Exploitation', 
-      modelPath: '/models/islands/island2.glb',
-      position: new THREE.Vector3(2800, 40, -2000), 
-      scale: 30,
-      rotation: new THREE.Euler(0, 10, 0),
-      text: { position: new THREE.Vector3(2800, 275, -2000), size: { width: 400, height: 70 } }
-    },
-    { 
-      id: 'Ohsint', 
-      modelPath: '/models/islands/island3.glb',
-      position: new THREE.Vector3(3800, 0.5, 1100), 
-      scale: 10,
-      rotation: new THREE.Euler(0, 0, 0),
-      text: { position: new THREE.Vector3(3800, 425, 1100), size: { width: 600, height: 70 } }
-    },
-    { 
-      id: 'General', 
-      modelPath: '/models/islands/island4.glb',
-      position: new THREE.Vector3(1800, 0.5, 4800), 
-      scale: 200,
-      rotation: new THREE.Euler(0, 0, 0),
-      text: { position: new THREE.Vector3(2100, 400, 4800), size: { width: 600, height: 75 } }
-    },
-    { 
-      id: 'Reverse', 
-      modelPath: "/models/islands/island2.glb",
-      position: new THREE.Vector3(-1200, 0.5, 4000), 
-      scale: 30,
-      rotation: new THREE.Euler(0,-10,0),
-      text: { position: new THREE.Vector3(-1100, 275, 4000), size: { width: 400, height: 50 } }
-    },
-    { 
-      id: 'Stegnography', 
-      modelPath: "/models/islands/island3.glb",
-      position: new THREE.Vector3(-2000, 0.5, 1000), 
-      scale: 10,
-      rotation: new THREE.Euler(0,0,0),
-      text: { position: new THREE.Vector3(-2000, 400, 1000), size: { width: 350, height: 50 } }
-    },
-    { 
-      id: 'Forensic', 
-      modelPath: '/models/islands/island1.glb',
-      position: new THREE.Vector3(-1400, -130, -1300), 
-      scale: 900,
-      rotation: new THREE.Euler(-1.58, 0, -0.22),
-      text: { position: new THREE.Vector3(-1050, 225, -1300), size: { width: 400, height: 45 } }
-    },
-  ];
+  const addedObjectsRef = useRef<THREE.Object3D[]>([]);
 
   const { gltfLoader, dracoLoader } = useMemo(() => {
     const gltfLoader = new GLTFLoader(loadingManager ?? undefined);
@@ -133,6 +136,7 @@ const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
       });
         
         scene.add(model);
+        addedObjectsRef.current.push(model);
 
         const modelBoundingBox = new THREE.Box3().setFromObject(model);
 
@@ -167,6 +171,8 @@ const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
         };
         redHelper.visible = false;
         scene.add(redHelper);
+        addedObjectsRef.current.push(greenHelper);
+        addedObjectsRef.current.push(redHelper);
 
         const boxSize = new THREE.Vector3();
         redBox.getSize(boxSize);
@@ -195,9 +201,18 @@ const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
       textSprite.position.copy(island.text.position);
       textSprite.name = 'island_text_sprite';
       scene.add(textSprite);
+      addedObjectsRef.current.push(textSprite);
   });
+    return () => {
+      if (scene) {
+        addedObjectsRef.current.forEach(object => {
+          disposeSceneObjects(object);
+          scene.remove(object);
+        });
+      }
+      addedObjectsRef.current = [];
+    };
   }, [scene, islandData, gltfLoader]);
-
   return null;
 };
 

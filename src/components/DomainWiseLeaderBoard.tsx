@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import Image from 'next/image'
 import useSWR from 'swr';
 
-// --- Define the shape of the data from our APIs ---
+// --- (Type definitions and config objects remain the same) ---
 type CategoryScoreItem = {
     category: string;
     myTeamScore: number;
@@ -11,7 +11,6 @@ type CategoryScoreItem = {
     categoryTotalScore: number;
 };
 
-// This is the internal data structure our component will use
 type DomainItem = {
     Domain: string;
     Topper: number;
@@ -23,13 +22,13 @@ type DomainItem = {
 
 const fetcher = (url: string) => fetch(url).then(res => res.json());
 
-// --- CHANGE 2a: Simplify the config object to ONLY handle color ---
-const domainConfig: Record<string, { color: string }> = {
-    "Ohsint":  { color: 'green' },
-    "Web":     { color: 'blue' },
-    "Crypto":  { color: 'gold' },
-    "Default": { color: 'yellow' }
+const domainConfig: Record<string, { color: string; icon: string }> = {
+    "Ohsint":  { color: 'green',  icon: '/icons/forensics.svg' },
+    "Web":     { color: 'blue',   icon: '/icons/web.svg' },
+    "Crypto":  { color: 'gold',   icon: '/icons/crypto.svg' },
+    "Default": { color: 'yellow', icon: '/icons/treasure.png' }
 };
+
 
 export function DomainWiseLeaderBoard() {
     const [click, setClick] = useState(false);
@@ -37,17 +36,49 @@ export function DomainWiseLeaderBoard() {
     const popupRef = useRef<HTMLDivElement | null>(null);
 
     // --- Fetch ALL required live data ---
-    const { data: teamData, isLoading: isTeamLoading } = useSWR('/api/ctf/team', fetcher);
-    const { data: scoreboardData, isLoading: isScoreboardLoading } = useSWR('/api/ctf/scoreboard', fetcher);
-    const { data: categoryApiData, isLoading: isCategoryLoading } = useSWR<{data: CategoryScoreItem[]}>('/api/ctf/category-scores', fetcher);
-    
-    const isLoading = isTeamLoading || isScoreboardLoading || isCategoryLoading;
+    const { data: teamData } = useSWR('/api/ctf/team', fetcher);
+    const { data: scoreboardData } = useSWR('/api/ctf/scoreboard', fetcher);
+    // Get the 'mutate' function for category scores to allow re-fetching
+    const { data: categoryApiData, isLoading, mutate: mutateCategoryScores } = useSWR<{data: CategoryScoreItem[]}>('/api/ctf/category-scores', fetcher);
+
+    // --- STEP 4 LOGIC: Detect Score Change and Clear Cache ---
+    const previousScoreRef = useRef<number>(0);
+
+    useEffect(() => {
+        const currentScore = teamData?.data?.score;
+
+        // Check if the score is a valid number and has increased since the last check
+        if (
+            typeof currentScore === 'number' &&
+            previousScoreRef.current !== undefined &&
+            currentScore > previousScoreRef.current
+        ) {
+            console.log("Score has increased! Clearing server cache and re-fetching data.");
+
+            // 1. Send a POST request to our new endpoint to clear the server-side cache.
+            fetch('/api/ctf/clear-cache', { method: 'POST' })
+                .then(res => {
+                    if (res.ok) {
+                        // 2. If the cache is successfully cleared, tell SWR to re-fetch the category scores.
+                        mutateCategoryScores();
+                    }
+                })
+                .catch(err => console.error("Failed to clear cache:", err));
+        }
+
+        // 3. Update the ref with the latest score for the next comparison.
+        previousScoreRef.current = currentScore;
+    }, [teamData, mutateCategoryScores]); // This effect runs whenever teamData changes.
+    // --- END OF STEP 4 LOGIC ---
+
+
     const TeamName = isLoading ? "Loading..." : (teamData?.data?.name ?? 'Team');
     
-    // --- Data for the OPENED view (Category Scores) ---
+    // ... (The rest of your component's data transformation and JSX remains the same) ...
+
     const DomainWiseLeaderBoardData: DomainItem[] = useMemo(() => {
         if (!categoryApiData?.data) return [];
-        return categoryApiData.data.map((item, index) => { // <-- Add index here
+        return categoryApiData.data.map((item, index) => {
             const config = domainConfig[item.category] || domainConfig.Default;
             return {
                 Domain: item.category,
@@ -55,7 +86,6 @@ export function DomainWiseLeaderBoard() {
                 Topper: item.domainTopperScore,
                 total: item.categoryTotalScore, 
                 color: config.color,
-                // --- CHANGE 2b: Alternate icons based on index ---
                 icon: index % 2 === 0 ? '/icons/hat.png' : '/icons/flag.webp',
             };
         });
@@ -91,7 +121,6 @@ export function DomainWiseLeaderBoard() {
         return (val / total) * 100;
     };
 
-    // This useEffect for handling clicks remains the same
     useEffect(() => {
         if (!click) return;
         const handleOutside = (e: MouseEvent | TouchEvent) => { if (popupRef.current && e.target && !popupRef.current.contains(e.target as Node)) setClick(false); };
@@ -110,7 +139,7 @@ export function DomainWiseLeaderBoard() {
         <>
             {!click && (
             <div
-                className="fixed top-2 right-5 z-[1000] cursor-pointer w-[340px]"
+                className="fixed top-2 right-5 z-[10] cursor-pointer w-[340px]"
                 onClick={() => setClick(!click)}
                 style={{ fontFamily: "'IM Fell English SC', serif" }}
             >
@@ -124,7 +153,6 @@ export function DomainWiseLeaderBoard() {
                     <div className="absolute top-0 left-0 h-full rounded-l-lg transition-all duration-700 ease-out z-10" style={{ width: mounted ? `${mainDomain.Individual / mainDomain.total * 100}%` : '0%', backgroundColor: colorMap[mainDomain.color]?.dark || '#f59e0b' }} />
                     {mainDomain.icon && (
                         <div className="absolute" style={{ 
-                            // --- CHANGE 1a: Use CSS clamp to prevent cutoff ---
                             left: `clamp(25px, ${percent(mainDomain.Individual, mainDomain.total)}%, calc(100% - 25px))`,
                             top: '-17px', transform: 'translate(-50%, 0)', zIndex: 11 }}>
                             <Image src={mainDomain.icon} alt={`Domain icon`} width={50} height={50} />
@@ -156,7 +184,6 @@ export function DomainWiseLeaderBoard() {
                                     <div className="h-6 rounded-lg absolute flex justify-end top-0 left-0 transition-all duration-500 ease-out z-10" style={{ width: mounted ? `${domain.Individual / domain.total * 100}%` : '0%', backgroundColor: colorMap[domain.color]?.dark || '#f59e0b', }} />
                                     {domain.icon && (
                                         <div style={{
-                                            // --- CHANGE 1b: Use CSS clamp here as well ---
                                             position: 'absolute', left: `clamp(23px, ${percent(domain.Individual, domain.total)}%, calc(100% - 23px))`,
                                             top: '50%', transform: 'translate(-50%, -50%)', zIndex: 11, }}>
                                             <Image src={domain.icon} alt={`${domain.Domain} icon`} width={45} height={45} />

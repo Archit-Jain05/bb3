@@ -1,139 +1,192 @@
 "use client";
-import { useState, useEffect, useRef } from 'react'; // Import useEffect and useRef
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import useSWR from 'swr';
-import './Leaderboard.css';
 
 interface Team {
-    pos: number;
-    name: string;
-    score: number;
-    place: string;
+  pos: number;
+  name: string;
+  score: number;
+  place: string;
 }
 
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 const Leaderboard = () => {
-    const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-    const {
-        data: scoreboardData,
-        error: scoreboardError,
-        isLoading: isScoreboardLoading,
-        mutate: mutateScoreboard // Get the mutate function for scoreboard
-    } = useSWR('/api/ctf/scoreboard', fetcher, {
-        refreshInterval: 600000,
-        // Pause refreshing when the modal is closed
-        isPaused: () => !isOpen,
-    });
+  const {
+    data: scoreboardData,
+    error: scoreboardError,
+    isLoading: isScoreboardLoading,
+    mutate: mutateScoreboard,
+  } = useSWR('/api/ctf/scoreboard', fetcher, {
+    refreshInterval: 600000,
+    isPaused: () => !isOpen,
+  });
 
-    const {
-        data: teamData,
-        error: teamError,
-        isLoading: isTeamLoading,
-        mutate: mutateTeam // Get the mutate function for team data
-    } = useSWR('/api/ctf/team', fetcher, {
-        // Pause refreshing when the modal is closed
-        isPaused: () => !isOpen,
-    });
+  const {
+    data: teamData,
+    error: teamError,
+    isLoading: isTeamLoading,
+    mutate: mutateTeam,
+  } = useSWR('/api/ctf/team', fetcher, {
+    isPaused: () => !isOpen,
+  });
 
-    // --- Add Refs to track previous score and place ---
-    const previousScoreRef = useRef<number | undefined>(undefined);
-    const previousPlaceRef = useRef<string | undefined>(undefined);
+  const previousScoreRef = useRef<number | undefined>(undefined);
+  const previousPlaceRef = useRef<string | undefined>(undefined);
 
-    // --- Effect to Detect Changes and Clear Cache ---
-    useEffect(() => {
-        const currentScore = teamData?.data?.score;
-        const currentPlace = teamData?.data?.place;
+  useEffect(() => {
+    const currentScore = teamData?.data?.score;
+    const currentPlace = teamData?.data?.place;
 
-        // Check if score or place is valid and has changed
-        if (
-            (typeof currentScore === 'number' && previousScoreRef.current !== undefined && currentScore !== previousScoreRef.current) ||
-            (typeof currentPlace === 'string' && previousPlaceRef.current !== undefined && currentPlace !== previousPlaceRef.current)
-        ) {
-            console.log("Leaderboard: Score or Place changed! Clearing server cache and re-fetching.");
+    if (
+      (typeof currentScore === 'number' &&
+        previousScoreRef.current !== undefined &&
+        currentScore !== previousScoreRef.current) ||
+      (typeof currentPlace === 'string' &&
+        previousPlaceRef.current !== undefined &&
+        currentPlace !== previousPlaceRef.current)
+    ) {
+      console.log(
+        'Leaderboard: Score or Place changed! Clearing server cache and re-fetching.'
+      );
 
-            // 1. Clear the server-side cache
-            fetch('/api/ctf/clear-cache', { method: 'POST' })
-                .then(res => {
-                    if (res.ok) {
-                        // 2. Re-fetch both scoreboard and team data
-                        mutateScoreboard();
-                        mutateTeam();
-                    }
-                })
-                .catch(err => console.error("Failed to clear cache:", err));
-        }
+      fetch('/api/ctf/clear-cache', { method: 'POST' })
+        .then((res) => {
+          if (res.ok) {
+            mutateScoreboard();
+            mutateTeam();
+          }
+        })
+        .catch((err) => console.error('Failed to clear cache:', err));
+    }
 
-        // 3. Update refs for the next check
-        previousScoreRef.current = currentScore;
-        previousPlaceRef.current = currentPlace;
-    }, [teamData, mutateScoreboard, mutateTeam]); // Dependency array includes teamData and mutate functions
+    previousScoreRef.current = currentScore;
+    previousPlaceRef.current = currentPlace;
+  }, [teamData, mutateScoreboard, mutateTeam]);
 
-    const toggleLeaderboard = () => {
-        setIsOpen(!isOpen);
-    };
+  const toggleLeaderboard = () => {
+    setIsOpen(!isOpen);
+  };
 
-    // Provide default values while loading or if data is missing
-    const myTeam: Team = teamData?.data || { pos: 0, name: 'Team', score: 0, place: 'N/A' };
-    const allTeams: Team[] = scoreboardData?.data || [];
+  const myTeam: Team = teamData?.data || {
+    pos: 0,
+    name: 'Team',
+    score: 0,
+    place: 'N/A',
+  };
+  const allTeams: Team[] = scoreboardData?.data || [];
 
-    return (
-        <div>
-            <div className="leaderboard-icon" onClick={toggleLeaderboard}>
-                <Image
-                    src="/compass.svg"
-                    alt="Leaderboard"
-                    width={200}
-                    height={200}
-                    priority
-                />
+  const thBase =
+    'text-[clamp(1.1rem,2.2vw,1.6rem)] pb-[10px] text-[#3a1c1a] font-bold';
+  const tdBase =
+    'py-[10px] px-[5px] text-center align-middle text-[clamp(1.1rem,2.2vw,1.6rem)]';
+
+  return (
+    <div>
+      <div
+        className="fixed bottom-0 left-0 z-[9] cursor-pointer transition-transform duration-300 ease-in-out hover:scale-110 hover:rotate-[5deg]"
+        onClick={toggleLeaderboard}
+      >
+        <Image
+          src="/compass.svg"
+          alt="Leaderboard"
+          width={200}
+          height={200}
+          priority
+        />
+      </div>
+      {isOpen && (
+        <div className="fixed inset-0 z-[1001] flex items-start justify-center bg-black/70 pt-[3vh] box-border">
+          {/* Using arbitrary font and color classes */}
+          <div className="relative flex h-[50vw] w-[80vw] min-h-[270px] min-w-[480px] max-w-7xl max-h-[800px] flex-col items-center bg-[url('/scroll.svg')] bg-center bg-no-repeat bg-[length:100%_100%] px-[8%] pt-[12%] pb-[8%] font-['IM_Fell_English_SC',_serif] text-[#4a2c2a]">
+            <button
+              className="absolute top-[10%] right-[4%] z-10 flex h-[clamp(35px,4vw,50px)] w-[clamp(35px,4vw,50px)] cursor-pointer items-center justify-center rounded-full border-2 border-white/70 bg-[rgba(139,0,0,0.7)] text-[clamp(1.5rem,3vw,2.5rem)] text-white"
+              onClick={toggleLeaderboard}
+            >
+              &times;
+            </button>
+            <div className="leaderboard-header">
+              <h2 className="absolute top-[12%] left-1/2 w-full -translate-x-1/2 text-center text-[clamp(1.5rem,3.5vw,3rem)]">
+                Captain's Log: CTF Rankings
+              </h2>
             </div>
-            {isOpen && (
-                <div className="leaderboard-modal">
-                    <div className="leaderboard-content">
-                        <button className="close-button" onClick={toggleLeaderboard}>&times;</button>
-                        <div className="leaderboard-header">
-                            <h2>Captain's Log: CTF Rankings</h2>
-                        </div>
-                        <div className="table-wrapper">
-                            <table className="leaderboard-table">
-                                <thead>
-                                    <tr>
-                                        <th>Rank</th>
-                                        <th>Team Name</th>
-                                        <th>Total Points</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="scrollable-tbody">
-                                    {(isScoreboardLoading || isTeamLoading) && <tr><td colSpan={3}>Loading Ranks...</td></tr>}
-                                    {scoreboardError && <tr><td colSpan={3}>Failed to load scoreboard.</td></tr>}
+            <div className="flex h-full w-full flex-col">
+              <table className="w-full border-collapse">
+                <thead className="table w-full table-fixed">
+                  <tr>
+                    <th className={`${thBase} w-[20%]`}>Rank</th>
+                    <th className={`${thBase} w-[55%] text-center`}>
+                      Team Name
+                    </th>
+                    <th className={`${thBase} w-[25%]`}>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody
+                  className="block flex-grow overflow-y-auto rounded-[15px] border-2 border-[rgba(50,32,0,0.6)] p-[5px] max-h-[350px]
+                             [&::-webkit-scrollbar]:w-[10px]
+                             [&::-webkit-scrollbar-track]:rounded-[10px]
+                             [&::-webkit-scrollbar-track]:bg-black/10
+                             [&::-webkit-scrollbar-thumb]:rounded-[10px]
+                             [&::-webkit-scrollbar-thumb]:bg-[#4a2c2a]" // Using arbitrary color
+                >
+                  {(isScoreboardLoading || isTeamLoading) && (
+                    <tr>
+                      <td colSpan={3} className={tdBase}>
+                        Loading Ranks...
+                      </td>
+                    </tr>
+                  )}
+                  {scoreboardError && (
+                    <tr>
+                      <td colSpan={3} className={tdBase}>
+                        Failed to load scoreboard.
+                      </td>
+                    </tr>
+                  )}
 
-                                    {allTeams.map((team) => (
-                                        <tr key={team.pos}>
-                                            <td>{team.pos}</td>
-                                            <td>{team.name}</td>
-                                            <td>{team.score} pts</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                  {allTeams.map((team) => (
+                    <tr key={team.pos} className="table w-full table-fixed">
+                      <td className={`${tdBase} w-[20%]`}>{team.pos}</td>
+                      <td className={`${tdBase} w-[55%] text-center`}>
+                        {team.name}
+                      </td>
+                      <td className={`${tdBase} w-[25%]`}>{team.score} pts</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-                            {teamError && <div className="my-team-error">Could not load your team data.</div>}
-                            {/* Ensure myTeam has data before trying to access place */}
-                            {myTeam && myTeam.place && (
-                                <div className="my-team-log-container">
-                                    <span className="log-rank">{parseInt(myTeam.place, 10)}</span>
-                                    <span className="log-name">{myTeam.name}</span>
-                                    <span className="log-score">{myTeam.score} pts</span>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+              {teamError && (
+                <div className="my-team-error text-center text-red-600">
+                  Could not load your team data.
                 </div>
-            )}
+              )}
+              {myTeam && myTeam.place && (
+                <div
+                  className="mt-[15px] flex h-[8vw] min-h-[80px] w-full max-h-[120px] items-center box-border bg-[url('/wooden-log.svg')] 
+                             bg-[length:100%_100%] bg-no-repeat px-[5px] font-bold text-white 
+                             text-[clamp(1.4rem,2.5vw,2rem)] [text-shadow:1px_1px_3px_rgba(0,0,0,0.7)]"
+                >
+                  <span className="basis-[20%] text-center">
+                    {parseInt(myTeam.place, 10)}
+                  </span>
+                  <span className="basis-[55%] text-center">
+                    {myTeam.name}
+                  </span>
+                  <span className="basis-[25%] text-center">
+                    {myTeam.score} pts
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-    );
+      )}
+    </div>
+  );
 };
 
 export default Leaderboard;

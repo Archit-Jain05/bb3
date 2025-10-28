@@ -47,7 +47,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
   // Function to determine the state based on the current time
   const getStateForCurrentTime = (): WeatherState => {
     const hour = new Date().getHours();
-    if (hour >= 0 && hour < 12) return 'morning';
+    if (hour >= 8 && hour < 12) return 'morning';
     if (hour >= 12 && hour < 16) return 'sunset';
     return 'night';
   };

@@ -53,7 +53,7 @@ const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
       </button>
       
       <div className="map-container">
-        <Image src="/map-assets/map.svg" alt="World Map" layout="fill" objectFit="cover" className="background-map" />
+        <Image src="/map-assets/map.svg" alt="World Map" layout="fill" objectFit="cover" className="background-map" priority/>
         
         {/* --- ADD YOUR DECORATIVE SVGS HERE --- */}
         <div className="map-decoration" style={{ top: '60%', left: '70%' }}>
@@ -98,10 +98,6 @@ const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
           </div>
         ))}
       </div>
-      {isTransitioning&&<CloudFlyIn onComplete={()=>{
-        localStorage.setItem('animation',"done");
-        router.push(targetPage);
-        }}/>}
     </div>
   );
 };

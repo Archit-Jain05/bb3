@@ -13,6 +13,7 @@ import NavIcon from './NavIcon';
 import Leaderboard from './Leaderboard';
 import IslandManager from './IslandManager';
 import { useLoading } from '@/app/contexts/LoadingContext';
+import { disposeSceneObjects } from '@/lib/threeDisposer';
 
 const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -34,13 +35,23 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
   const [loadingManager] = useState(() => new THREE.LoadingManager());
   const isLoadingComplete = useRef(false);
 
+  const { setLoading } = useLoading();
   const router = useRouter();
   const pathname = usePathname();
+
+  const setLoadingRef = useRef(setLoading);
+  const routerRef = useRef(router);
   const [showWarning, setShowWarning] = useState(false);
   const [warningText, setWarningText] = useState("");
   const isNavigating = useRef(false);
 
-  const { setLoading } = useLoading();
+  useEffect(() => {
+    setLoadingRef.current = setLoading;
+  }, [setLoading]);
+
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
 
   useEffect(() => {
     if (pathname === '/') {
@@ -118,8 +129,6 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     
     threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
 
-    // --- ANIMATION LOOP DEFINITION ---
-    // We define the loop and its constants here, but we DON'T start it yet.
     const clock = new THREE.Clock();
     let animationFrameId: number;
     const MOVE_SPEED = 200.0; 
@@ -166,8 +175,8 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
           if ((child.userData.box as THREE.Box3).containsPoint(boatPosition)) {
             inGreenZone = true;
             isNavigating.current = true; 
-            setLoading(true);
-            router.push(child.userData.path);
+            setLoadingRef.current(true);
+            routerRef.current.push(child.userData.path);
           }
         }
 
@@ -294,21 +303,48 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     animate();
 
     return () => {
+      console.log("--- CLEANING UP OCEAN SCENE ---");
+      // 1. Stop the animation loop
       cancelAnimationFrame(animationFrameId);
+
+      // 2. Remove event listeners
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', onWindowResize);
-      // currentMount.removeEventListener('mousedown', onMouseDown);
-      // currentMount.removeEventListener('mouseup', onMouseUp);
-      // currentMount.removeEventListener('mousemove', onMouseMove);
-      
-      if (currentMount && renderer.domElement) {
-        currentMount.removeChild(renderer.domElement);
+
+      // 3. Get all our Three.js objects
+      const three = threeObjectsRef.current;
+      const ship = shipModelRef.current;
+
+      if (three && currentMount) {
+        // 4. Dispose of the ship model
+        disposeSceneObjects(ship);
+        if (ship) {
+          three.scene.remove(ship);
+        }
+
+        // 5. Dispose of water, sky, and scene contents
+        // Note: IslandManager cleanup should have run, but this is a safeguard.
+        three.water.geometry.dispose();
+        three.water.material.dispose();
+        three.sky.material.dispose();
+        disposeSceneObjects(three.scene);
+        
+        // 6. Dispose of the WebGLRenderer
+        three.renderer.dispose();
+        three.renderer.forceContextLoss(); // Be extra sure
+
+        // 7. Remove the canvas from the DOM
+        if (three.renderer.domElement) {
+          currentMount.removeChild(three.renderer.domElement);
+        }
       }
+
+      // 8. Clear all refs
       threeObjectsRef.current = null;
       shipModelRef.current = null;
     };
-  }, [onLoaded, loadingManager, router, pathname, setLoading]); 
+  }, [onLoaded, loadingManager, pathname]);
   
   return (
     <div ref={mountRef} tabIndex={0} style={{ width: '100%', height: '100vh', overflow: 'hidden' }}>
