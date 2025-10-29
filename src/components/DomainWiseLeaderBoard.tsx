@@ -2,6 +2,12 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import Image from 'next/image'
 import useSWR from 'swr';
+import { Pirata_One } from 'next/font/google'; 
+
+const pirata = Pirata_One({
+  subsets: ['latin'],
+  weight: ['400'],
+});
 
 // --- (Type definitions and config objects remain the same) ---
 type CategoryScoreItem = {
@@ -174,7 +180,7 @@ export function DomainWiseLeaderBoard() {
                         )}
 
                         {DomainWiseLeaderBoardData.map((domain, index) => (
-                            <div key={index} className="flex flex-col gap-2 py-3 border-b border-[rgba(0,0,0,0.1)] last:border-none">
+                            <div key={index} className="flex flex-col gap-2 py-3 border-b border-[rgba(0,0,0,0.1)] last:border-none"  style={{ fontFamily: pirata.style.fontFamily }} >
                                 <div className="flex items-center justify-between px-2">
                                     <p className="font-bold text-2xl text-white tracking-wider">{domain.Domain}</p>
                                     <p className="font-bold text-2xl text-white tracking-wider">Your Score: <span className="font-bold text-lg text-white">{domain.Individual}</span></p>
