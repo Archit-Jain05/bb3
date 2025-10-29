@@ -99,9 +99,9 @@ const Leaderboard = () => {
         />
       </div>
       {isOpen && (
-        <div className="fixed inset-0 z-[1001] flex items-start justify-center bg-black/70 pt-[3vh] box-border">
+        <div className="fixed inset-0 z-[1001] flex items-start justify-center align-middle bg-black/70 box-border">
           {/* Using arbitrary font and color classes */}
-          <div className="relative flex h-[50vw] w-[80vw] min-h-[270px] min-w-[480px] max-w-7xl max-h-[800px] flex-col items-center bg-[url('/scroll.svg')] bg-center bg-no-repeat bg-[length:100%_100%] px-[8%] pt-[12%] pb-[8%] font-['IM_Fell_English_SC',_serif] text-[#4a2c2a]">
+          <div className="relative flex h-[50vw] w-[80vw] min-h-[270px] min-w-[480px] max-w-7xl max-h-[800px] flex-col items-center bg-[url('/scroll.svg')] bg-center bg-no-repeat bg-[length:100%_100%] px-[8%] pt-[12%] pb-[8%] font-['Pirata One'] text-[#4a2c2a]">
             <button
               className="absolute top-[10%] right-[4%] z-10 flex h-[clamp(35px,4vw,50px)] w-[clamp(35px,4vw,50px)] cursor-pointer items-center justify-center rounded-full border-2 border-white/70 bg-[rgba(139,0,0,0.7)] text-[clamp(1.5rem,3vw,2.5rem)] text-white"
               onClick={toggleLeaderboard}
@@ -109,7 +109,7 @@ const Leaderboard = () => {
               &times;
             </button>
             <div className="leaderboard-header">
-              <h2 className="absolute top-[12%] left-1/2 w-full -translate-x-1/2 text-center text-[clamp(1.5rem,3.5vw,3rem)]">
+              <h2 className="absolute top-[12%] left-1/2 w-full -translate-x-1/2 text-center text-[clamp(1.5rem,3.5vw,3rem)]" style={{fontFamily:'Pirata One',fontSize:50}}>
                 Captain's Log: CTF Rankings
               </h2>
             </div>
@@ -117,11 +117,11 @@ const Leaderboard = () => {
               <table className="w-full border-collapse">
                 <thead className="table w-full table-fixed">
                   <tr>
-                    <th className={`${thBase} w-[20%]`}>Rank</th>
-                    <th className={`${thBase} w-[55%] text-center`}>
+                    <th className={`${thBase} w-[20%]`} style={{fontFamily:'Pirata One',fontSize:45}}>Rank</th>
+                    <th className={`${thBase} w-[55%] text-center`} style={{fontFamily:'Pirata One',fontSize:45}}>
                       Team Name
                     </th>
-                    <th className={`${thBase} w-[25%]`}>Total Points</th>
+                    <th className={`${thBase} w-[25%]`} style={{fontFamily:'Pirata One',fontSize:45}}>Total Points</th>
                   </tr>
                 </thead>
                 <tbody
@@ -134,14 +134,14 @@ const Leaderboard = () => {
                 >
                   {(isScoreboardLoading || isTeamLoading) && (
                     <tr>
-                      <td colSpan={3} className={tdBase}>
+                      <td colSpan={3} className={tdBase} style={{fontFamily:'Pirata One'}}>
                         Loading Ranks...
                       </td>
                     </tr>
                   )}
                   {scoreboardError && (
                     <tr>
-                      <td colSpan={3} className={tdBase}>
+                      <td colSpan={3} className={tdBase} style={{fontFamily:'Pirata One'}}>
                         Failed to load scoreboard.
                       </td>
                     </tr>
@@ -149,18 +149,18 @@ const Leaderboard = () => {
 
                   {allTeams.map((team) => (
                     <tr key={team.pos} className="table w-full table-fixed">
-                      <td className={`${tdBase} w-[20%]`}>{team.pos}</td>
-                      <td className={`${tdBase} w-[55%] text-center`}>
+                      <td className={`${tdBase} w-[20%]`} style={{fontFamily:'Pirata One',fontSize:40}}>{team.pos}</td>
+                      <td className={`${tdBase} w-[55%] text-center`} style={{fontFamily:'Pirata One',fontSize:40}}>
                         {team.name}
                       </td>
-                      <td className={`${tdBase} w-[25%]`}>{team.score} pts</td>
+                      <td className={`${tdBase} w-[25%]`} style={{fontFamily:'Pirata One',fontSize:40}}>{team.score} pts</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
 
               {teamError && (
-                <div className="my-team-error text-center text-red-600">
+                <div className="my-team-error text-center text-red-600" style={{fontFamily:'Pirata One'}}>
                   Could not load your team data.
                 </div>
               )}
@@ -170,13 +170,13 @@ const Leaderboard = () => {
                              bg-[length:100%_100%] bg-no-repeat px-[5px] font-bold text-white 
                              text-[clamp(1.4rem,2.5vw,2rem)] [text-shadow:1px_1px_3px_rgba(0,0,0,0.7)]"
                 >
-                  <span className="basis-[20%] text-center">
+                  <span className="basis-[20%] text-center" style={{fontFamily:'Pirata One',fontSize:45}}>
                     {parseInt(myTeam.place, 10)}
                   </span>
-                  <span className="basis-[55%] text-center">
+                  <span className="basis-[55%] text-center" style={{fontFamily:'Pirata One',fontSize:45}}>
                     {myTeam.name}
                   </span>
-                  <span className="basis-[25%] text-center">
+                  <span className="basis-[25%] text-center" style={{fontFamily:'Pirata One',fontSize:45}}>
                     {myTeam.score} pts
                   </span>
                 </div>

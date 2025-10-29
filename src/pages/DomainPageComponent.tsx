@@ -47,7 +47,7 @@ const LockIcon: FC = () => (
 
 const islandTitles: Record<string, string> = {
   Crypto: "Cryptography",
-  Stego: "Stegnography",
+  Stego: "Steganography",
   Forensic: "Forensic",
   Osint: "Ohsint",
   Reverse: "Reverse",
