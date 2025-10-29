@@ -146,6 +146,13 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     
     threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
 
+    // --- ADD THIS ---
+    // Define the playable area (e.g., 9000x9000 centered at origin)
+    const playAreaBounds = new THREE.Box3(
+      new THREE.Vector3(-4500, -Infinity, -4500),
+      new THREE.Vector3(4500, Infinity, 4500)
+    );
+
     const clock = new THREE.Clock();
     let animationFrameId: number;
     const MOVE_SPEED = 200.0; 
@@ -177,10 +184,12 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       
       ship.position.y = SHIP_BASE_Y + Math.sin(clock.getElapsedTime() * 0.7) * 0.05;
       
-      // --- THIS IS THE FIX ---
-      boatPosition.copy(ship.position);
-      // --- (replaces ship.getWorldPosition(boatPosition);) ---
+      // --- ADD THIS LINE TO ENFORCE BOUNDARIES ---
+      ship.position.clamp(playAreaBounds.min, playAreaBounds.max);
+      // --- END OF ADDITION ---
 
+      // --- THIS IS THE FIX ---
+      boatPosition.copy(ship.position);
       let inGreenZone = false;
       let inRedZone = false;
       let currentWarning = "";
