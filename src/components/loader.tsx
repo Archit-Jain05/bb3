@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
+import { IM_Fell_English_SC } from "next/font/google"
+
+const pirateFont = IM_Fell_English_SC({
+  subsets: ["latin"],
+  weight: "400",
+})
 
 interface PirateLoaderProps {
   onLoadComplete?: () => void
@@ -16,14 +22,12 @@ export default function PirateLoader({ onLoadComplete, duration = 3 }: PirateLoa
   useEffect(() => {
     const tl = gsap.timeline()
 
-    // Ship animation setup
     if (shipRef.current) {
       gsap.set(shipRef.current, { x: -500, opacity: 0 })
       tl.to(shipRef.current, { x: 500, opacity: 1, duration, ease: "power1.inOut" }, 0)
       tl.to(shipRef.current, { y: -20, duration: 0.8, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0)
     }
 
-    // Text animation
     if (textRef.current) {
       const textSpans = textRef.current.querySelectorAll("span")
       textSpans.forEach((span, index) => {
@@ -34,33 +38,27 @@ export default function PirateLoader({ onLoadComplete, duration = 3 }: PirateLoa
 
     tl.call(() => onLoadComplete && onLoadComplete())
 
-    return () => {
-      tl.kill()
-    }
+    return () => tl.kill()
   }, [duration, onLoadComplete])
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 via-amber-900 to-black overflow-hidden font-[Pirata_One]"
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 via-amber-900 to-black overflow-hidden ${pirateFont.className}`}
     >
-      {/* Decorative circles for "waves" */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-10 left-10 w-16 h-16 rounded-full border-4 border-amber-600 opacity-40"></div>
         <div className="absolute bottom-20 right-10 w-14 h-14 rounded-full border-4 border-amber-600 opacity-40"></div>
         <div className="absolute top-1/3 right-20 w-12 h-12 rounded-full border-4 border-amber-600 opacity-40"></div>
       </div>
 
-      {/* Main loader content */}
       <div className="relative z-10 flex flex-col items-center gap-12 w-full">
-        {/* Sailing ship */}
         <div className="relative w-full h-40 flex items-center justify-center">
           <div ref={shipRef} className="flex items-center justify-center drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]">
             <img src="/assets/moving_ship.png" alt="Sailing Ship" className="h-48 w-auto object-contain" />
           </div>
         </div>
 
-        {/* Loading text */}
         <div ref={textRef} className="text-center">
           <div className="flex gap-0 justify-center mb-6 flex-wrap text-yellow-300 text-5xl font-bold">
             {"SettingSail...".split("").map((char, idx) => (
@@ -71,7 +69,6 @@ export default function PirateLoader({ onLoadComplete, duration = 3 }: PirateLoa
         </div>
       </div>
 
-      {/* Bottom wave effect */}
       <div
         className="absolute bottom-0 left-0 right-0 h-32 opacity-30 pointer-events-none"
         style={{
