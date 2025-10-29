@@ -12,4 +12,4 @@ export default function GlobalLoader() {
 
   // If loading is true, show your loader
   return <PirateLoader />;
-} 
+}

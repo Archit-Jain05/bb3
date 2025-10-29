@@ -29,7 +29,7 @@ export default function Hint({
         className="treasure-chest-button"
       >
         <Image
-          src={(isHovered || isOpen) ? "/assets/bulb-on.png" : "/assets/bulb-on.png"}
+          src={(isHovered || isOpen) ? "/assets/bulb-on.png" : "/assets/bulb-off.png"}
           alt={(isHovered || isOpen) ? "Bulb on" : "Bulb off"}
           width={(isHovered || isOpen) ? 150 : 120}
           height={(isHovered || isOpen) ? 150 : 120}
@@ -50,9 +50,9 @@ export default function Hint({
                 aria-label="Close"
                 className="treasure-popup-close"
               >
-                ×  
+                ×
               </button>
-            </div> 
+            </div>
 
             <div className="treasure-popup-info">
               <div className="treasure-popup-label">Hint Details</div>
@@ -63,4 +63,4 @@ export default function Hint({
       )}
     </div>
   );
-} 
+}
