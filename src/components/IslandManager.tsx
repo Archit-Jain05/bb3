@@ -48,7 +48,7 @@ const islandData = [
     text: { position: new THREE.Vector3(-1100, 275, 4000), size: { width: 400, height: 50 } }
   },
   { 
-    id: 'Stegnography', 
+    id: 'Steganography', 
     modelPath: "/models/islands/island3.glb",
     position: new THREE.Vector3(-2000, 0.5, 1000), 
     scale: 10,
@@ -66,7 +66,7 @@ const islandData = [
 ];
 
 function createTextSprite(message: string, size: { width: number, height: number }) {
-  const fontface = 'Arial';
+  const fontface = 'Pirata_One';
   const fontsize = 100; 
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
