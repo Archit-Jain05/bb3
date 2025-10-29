@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&display=swap');
 @import "tailwindcss";
 html,
 body,
@@ -13,5 +13,4 @@ body,
 body {
   overflow: hidden;
   background-color: #000;
-  font-family: "IM Fell English SC";
 }
