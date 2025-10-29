@@ -8,7 +8,7 @@ import Challenge, { ChallengeData } from '@/components/Challenge';
 import { useRouter } from 'next/navigation';
 
 interface DomainPageComponentProps {
-  domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stegno' | 'Web';
+  domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stego' | 'Web';
 }
 
 interface BackendChallenge {
@@ -34,6 +34,7 @@ interface BackendChallengeDetail {
   solved_by_me: boolean;
   attempts: number; // How many times the current user tried
   files: string[]; // Array of file URLs
+  connection_info: string | null;
   hints: any[]; // Define hint structure if needed
   tags: string[];
 }
@@ -49,7 +50,7 @@ const islandTitles: Record<string, string> = {
   Crypto: "Cryptography",
   Stego: "Stegnography",
   Forensic: "Forensic",
-  Ohsint: "Ohsint",
+  Osint: "Ohsint",
   Reverse: "Reverse",
   General: "General",
   Web: "WebExploitation"
@@ -198,8 +199,12 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
             questionType: 'text',
             maxTries: details.max_attempts,
             attempts: details.attempts,
-            attachment: details.files.length > 0 ? details.files[0] : null,
+            files: details.files || [],
+            connection_info: details.connection_info || null,
+            hints: details.hints || [],
         };
+
+        console.log("2. HINTS IN fullChallengeData:", fullChallengeData.hints);
 
         setCurrentChallengeData(fullChallengeData); // Set the complete data for the modal
 

@@ -1,7 +1,6 @@
 'use client';
-import React, { useRef } from 'react';
+import React from 'react';
 import { useGLTF } from '@react-three/drei';
-import * as THREE from 'three';
 
 // This component loads both the visible island and the invisible collision bounds
 export default function Island({ scale = 5 }) {

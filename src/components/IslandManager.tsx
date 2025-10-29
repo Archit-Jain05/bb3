@@ -103,7 +103,7 @@ interface IslandManagerProps {
 const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
   const addedObjectsRef = useRef<THREE.Object3D[]>([]);
 
-  const { gltfLoader, dracoLoader } = useMemo(() => {
+  const { gltfLoader } = useMemo(() => {
     const gltfLoader = new GLTFLoader(loadingManager ?? undefined);
     const dracoLoader = new DRACOLoader(loadingManager ?? undefined);
     dracoLoader.setDecoderPath('/draco/'); 
@@ -212,7 +212,7 @@ const IslandManager = ({ scene, loadingManager }: IslandManagerProps) => {
       }
       addedObjectsRef.current = [];
     };
-  }, [scene, islandData, gltfLoader]);
+  }, [scene, gltfLoader]);
   return null;
 };
 

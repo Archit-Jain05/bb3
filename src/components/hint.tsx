@@ -2,63 +2,85 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import "./Hint.css";
+import { HintData } from '@/components/Challenge';
 
 interface HintProps {
-  hint?: string;
+  hints: HintData[];
+  solved: boolean;
+  onRedeem: (id: number) => Promise<void>;
 }
 
-export default function Hint({
-  hint = "No hint available",
-}: HintProps) {
-  const [isHovered, setIsHovered] = useState(false);
+export default function Hint({ hints, solved, onRedeem }: HintProps) {
+  console.log("4. HINTS RECEIVED BY HINT COMPONENT:", hints);
   const [isOpen, setIsOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleToggle = () => setIsOpen((v) => !v);
+  // 🚫 If no hints, do not render at all
+  if (!hints || hints.length === 0) return null;
+
+  const hint = hints[0]; // Assuming 1 hint per challenge
+
+  const isUnlocked = !!hint.content;
+
+  const handleRedeem = async () => {
+    if (solved || loading) return;
+    
+    setLoading(true);
+    try {
+      await onRedeem(hint.id); // Call redeem action
+    } catch (error) {
+      console.error("Error during hint redeem process:", error);
+    } finally {
+      setLoading(false); // <-- This will now run even if 'await onRedeem' fails
+    }
+  };
+
   const handleMouseEnter = () => setIsHovered(true);
   const handleMouseLeave = () => setIsHovered(false);
 
   return (
-    <div className="treasure-chest-wrapper">
-      <button
-        onClick={handleToggle}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        aria-pressed={isOpen}
-        title="Click for hint"
-        className="treasure-chest-button"
-      >
+    <div className="fixed bottom-6 left-6 z-[9999] flex flex-col items-start pointer-events-auto">
+      <button onClick={() => setIsOpen(v => !v)} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
         <Image
           src={(isHovered || isOpen) ? "/assets/bulb-on.png" : "/assets/bulb-off.png"}
-          alt={(isHovered || isOpen) ? "Bulb on" : "Bulb off"}
+          alt="Hint Icon"
           width={(isHovered || isOpen) ? 150 : 120}
           height={(isHovered || isOpen) ? 150 : 120}
-          className="treasure-chest-image"
+          className="transition-all duration-300"
         />
       </button>
 
       {isOpen && (
-        <div className="treasure-popup">
-          <div className="treasure-popup-content">
-            <div className="treasure-popup-header">
-              <div className="treasure-popup-points">
-                <span className="sparkles-icon">💡</span>
-                <strong>HINT</strong>
-              </div>
-              <button
-                onClick={handleToggle}
-                aria-label="Close"
-                className="treasure-popup-close"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="treasure-popup-info">
-              <div className="treasure-popup-label">Hint Details</div>
-              <div className="treasure-popup-value">{hint}</div>
-            </div>
+        <div className="treasure-popup absolute bottom-[170px] left-0 w-[300px] bg-white rounded-xl shadow px-4 py-3">
+          <div className="flex justify-between items-center">
+            <strong className="text-amber-800 flex items-center gap-2 text-lg">💡 Hint</strong>
+            <button className="text-xl" onClick={() => setIsOpen(false)}>×</button>
           </div>
+
+          {/* If unlocked → show content */}
+          {isUnlocked ? (
+            <>
+              <p className="text-sm text-gray-600">Cost: {hint.cost} points</p>
+              <p className="text-[15px] font-semibold text-gray-800 mt-2">{hint.content}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-gray-600">Cost: {hint.cost} points</p>
+              <p className="text-[15px] font-semibold text-gray-800 mt-2">{hint.title}</p>
+
+              <button
+                onClick={handleRedeem}
+                disabled={solved || loading}
+                className={`mt-3 px-4 py-1 rounded-md text-white font-semibold ${
+                  solved ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-orange-600 hover:bg-orange-700"
+                }`}
+              >
+                {solved ? "Already Solved" : loading ? "Redeeming..." : "Redeem Hint"}
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
