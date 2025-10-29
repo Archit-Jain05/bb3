@@ -101,7 +101,7 @@ const Leaderboard = () => {
       {isOpen && (
         <div className="fixed inset-0 z-[1001] flex items-start justify-center bg-black/70 pt-[3vh] box-border">
           {/* Using arbitrary font and color classes */}
-          <div className="relative flex h-[50vw] w-[80vw] min-h-[270px] min-w-[480px] max-w-7xl max-h-[800px] flex-col items-center bg-[url('/scroll.svg')] bg-center bg-no-repeat bg-[length:100%_100%] px-[8%] pt-[12%] pb-[8%] font-['IM_Fell_English_SC',_serif] text-[#4a2c2a]">
+          <div className="relative flex h-[50vw] w-[80vw] min-h-[270px] min-w-[480px] max-w-7xl max-h-[800px] flex-col items-center bg-[url('/scroll.svg')] bg-center bg-no-repeat bg-[length:100%_100%] px-[8%] pt-[12%] pb-[8%] font-['Pirata_One'] text-[#4a2c2a]">
             <button
               className="absolute top-[10%] right-[4%] z-10 flex h-[clamp(35px,4vw,50px)] w-[clamp(35px,4vw,50px)] cursor-pointer items-center justify-center rounded-full border-2 border-white/70 bg-[rgba(139,0,0,0.7)] text-[clamp(1.5rem,3vw,2.5rem)] text-white"
               onClick={toggleLeaderboard}

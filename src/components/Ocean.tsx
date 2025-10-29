@@ -79,10 +79,23 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       }
     };
 
-    // --- SCENE SETUP (No changes here) ---
+    // --- 1. CALCULATE CORRECT INITIAL POSITIONS ---
+    const SHIP_BASE_Y = -1.5;
+    const initialShipPos = new THREE.Vector3(0, SHIP_BASE_Y, 0);
+    const initialShipRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0));
+    
+    const followOffset = new THREE.Vector3(0, 20, -50); 
+    const initialOffset = followOffset.clone().applyQuaternion(initialShipRotation); 
+    const initialCamPos = initialShipPos.clone().add(initialOffset);
+    const initialLookAtPos = initialShipPos.clone().add(new THREE.Vector3(0, 10, 0));
+
+
+    // --- SCENE SETUP ---
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 20000);
-    camera.position.set(0, 8, -16);
+    
+    // --- 2. SET THE CAMERA'S STARTING POSITION ---
+    camera.position.copy(initialCamPos); 
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -112,12 +125,12 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
         }),
         sunDirection: directionalLight.position.clone().normalize(),
         sunColor: 0xffffff,
-        waterColor: 0x001e0f, // More realistic deep ocean color
+        waterColor: 0x001e0f, 
         distortionScale: 3.7,
         fog: scene.fog !== undefined,
     });
     water.rotation.x = -Math.PI / 2;
-    water.receiveShadow = true; // Allows the water to receive shadows
+    water.receiveShadow = true; 
     scene.add(water);
 
     const orbitControls = new OrbitControls(camera, renderer.domElement);
@@ -127,13 +140,16 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     orbitControls.enableDamping = false;
     orbitControls.enabled = false;
     
+    // --- 3. SET THE CAMERA'S STARTING TARGET ---
+    orbitControls.target.copy(initialLookAtPos); 
+    orbitControls.update(); 
+    
     threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
 
     const clock = new THREE.Clock();
     let animationFrameId: number;
     const MOVE_SPEED = 200.0; 
     const TURN_SPEED = 1.8;
-    const SHIP_BASE_Y = -1.5;
 
     const boatPosition = new THREE.Vector3();
 
@@ -161,14 +177,15 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       
       ship.position.y = SHIP_BASE_Y + Math.sin(clock.getElapsedTime() * 0.7) * 0.05;
       
-      ship.getWorldPosition(boatPosition);
+      // --- THIS IS THE FIX ---
+      boatPosition.copy(ship.position);
+      // --- (replaces ship.getWorldPosition(boatPosition);) ---
 
       let inGreenZone = false;
       let inRedZone = false;
       let currentWarning = "";
 
       three.scene.traverse((child) => {
-        // Stop checking if we're already navigating
         if (isNavigating.current) return;
 
         if (child.name === "green_zone" && child.userData.box) {
@@ -188,7 +205,6 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
         }
       });
 
-      // Show warning only if in red zone AND NOT also in green zone
       if (inRedZone && !inGreenZone) {
         setWarningText(currentWarning);
         setShowWarning(true);
@@ -200,15 +216,10 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
       const desiredOffset = followOffset.clone().applyQuaternion(ship.quaternion);
       const desiredCamPos = boatPosition.clone().add(desiredOffset);
       const lookAtPos = boatPosition.clone().add(new THREE.Vector3(0, 10, 0));
- 
-      // const offset = new THREE.Vector3();
-      // if (isDragging) offset.set(mouseX * 15, mouseY * 10, 0);
 
       const CAMERA_DAMPING = 5.0;
       const lerpFactor = 1.0 - Math.exp(-CAMERA_DAMPING * deltaTime);
 
-      // three.camera.position.lerp(desiredCamPos.clone().add(offset), lerpFactor);
-      // three.orbitControls.target.lerp(lookAtPos.clone().add(offset), lerpFactor);
       three.camera.position.lerp(desiredCamPos.clone(), lerpFactor);
       three.orbitControls.target.lerp(lookAtPos.clone(), lerpFactor);
       
@@ -247,47 +258,22 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
         model.position.set(0, SHIP_BASE_Y, 0);
         model.scale.set(2, 2, 2);
         model.rotation.y = Math.PI;
+        
         model.traverse(child => {
           if ((child as THREE.Mesh).isMesh) {
-            child.castShadow = true; child.receiveShadow = true;
+            child.castShadow = true; 
+            child.receiveShadow = true;
+            child.frustumCulled = false;
           }
         });
+
         scene.add(model);
         shipModelRef.current = model;
-
-        const three = threeObjectsRef.current; 
-        if (three) {
-            const initialShipPos = new THREE.Vector3();
-            model.getWorldPosition(initialShipPos); 
-
-            const followOffset = new THREE.Vector3(0, 20, -50); 
-            const initialOffset = followOffset.clone().applyQuaternion(model.quaternion); 
-            const initialCamPos = initialShipPos.clone().add(initialOffset);
-            const initialLookAtPos = initialShipPos.clone().add(new THREE.Vector3(0, 10, 0));
-
-            three.camera.position.copy(initialCamPos);
-            three.orbitControls.target.copy(initialLookAtPos);
-            three.orbitControls.update();
-        }
       },
       undefined,
       (error) => { console.error("FATAL ERROR: Failed to load ship model!", error); }
     );
 
-    // let isDragging = false;
-    // let mouseX = 0, mouseY = 0;
-    // const onMouseDown = (e: MouseEvent) => { isDragging = true; };
-    // const onMouseUp = (e: MouseEvent) => { isDragging = false; };
-    // const onMouseMove = (e: MouseEvent) => {
-    //   if (!isDragging) return;
-    //   const { innerWidth, innerHeight } = window; mouseX = (e.clientX / innerWidth - 0.5) * -10;
-    //   const rawY = (e.clientY / innerHeight - 0.5) * 10; mouseY = Math.max(0, Math.min(rawY, 20));
-    // };
-
-    // currentMount.addEventListener('mousedown', onMouseDown);
-    // currentMount.addEventListener('mouseup', onMouseUp);
-    // currentMount.addEventListener('mousemove', onMouseMove);
-    
     const onWindowResize = () => {
       const three = threeObjectsRef.current;
       if (!three) return;
@@ -304,43 +290,33 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
 
     return () => {
       console.log("--- CLEANING UP OCEAN SCENE ---");
-      // 1. Stop the animation loop
       cancelAnimationFrame(animationFrameId);
-
-      // 2. Remove event listeners
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', onWindowResize);
 
-      // 3. Get all our Three.js objects
       const three = threeObjectsRef.current;
       const ship = shipModelRef.current;
 
       if (three && currentMount) {
-        // 4. Dispose of the ship model
         disposeSceneObjects(ship);
         if (ship) {
           three.scene.remove(ship);
         }
 
-        // 5. Dispose of water, sky, and scene contents
-        // Note: IslandManager cleanup should have run, but this is a safeguard.
         three.water.geometry.dispose();
         three.water.material.dispose();
         three.sky.material.dispose();
         disposeSceneObjects(three.scene);
         
-        // 6. Dispose of the WebGLRenderer
         three.renderer.dispose();
-        three.renderer.forceContextLoss(); // Be extra sure
+        three.renderer.forceContextLoss(); 
 
-        // 7. Remove the canvas from the DOM
         if (three.renderer.domElement) {
           currentMount.removeChild(three.renderer.domElement);
         }
       }
 
-      // 8. Clear all refs
       threeObjectsRef.current = null;
       shipModelRef.current = null;
     };
@@ -378,7 +354,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
             opacity: showWarning ? 1 : 0,
             transition: 'opacity 0.3s ease-in-out',
             pointerEvents: 'none',
-            zIndex: 100
+            zIndex: 9
           }}>
             {warningText}
           </div>
