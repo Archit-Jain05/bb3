@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context"; 
 import { LoadingProvider } from "./contexts/LoadingContext";
 import GlobalLoader from "@/components/GlobalLoader";
+import { Suspense } from "react";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -12,21 +13,21 @@ export const metadata: Metadata = {
   description: "A 10 hours CTF Event",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={inter.className}>
-      <LoadingProvider>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
 
-        <GlobalLoader />
-      </LoadingProvider>
+        <Suspense fallback={<div></div>}>
+          <LoadingProvider>
+            <AuthProvider>
+              {children}
+            </AuthProvider>
+
+            <GlobalLoader />
+          </LoadingProvider>
+        </Suspense>
+
       </body>
     </html>
   );

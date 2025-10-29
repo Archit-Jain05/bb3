@@ -1,5 +1,10 @@
+"use client";
 import DomainPageComponent from '@/pages/DomainPageComponent';
-
+import { Suspense } from 'react';
 export default function Page() {
-  return <DomainPageComponent domainId="General" />;
+  return <>
+  <Suspense fallback={<div>Loading challenges...</div>}>
+  <DomainPageComponent domainId="General" />;
+  </Suspense>
+  </>
 }

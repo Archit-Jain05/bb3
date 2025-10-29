@@ -110,7 +110,7 @@ const Leaderboard = () => {
             </button>
             <div className="leaderboard-header">
               <h2 className="absolute top-[12%] left-1/2 w-full -translate-x-1/2 text-center text-[clamp(1.5rem,3.5vw,3rem)]" style={{fontFamily:'Pirata One',fontSize:50}}>
-                Captain's Log: CTF Rankings
+                Captain&#39;s Log: CTF Rankings
               </h2>
             </div>
             <div className="flex h-full w-full flex-col">

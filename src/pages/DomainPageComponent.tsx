@@ -8,7 +8,7 @@ import Challenge, { ChallengeData } from '@/components/Challenge';
 import { useRouter } from 'next/navigation';
 
 interface DomainPageComponentProps {
-  domainId: 'Crypto' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Stego' | 'Web';
+  domainId: 'Cryptography' | 'Forensic' | 'General' | 'Osint' | 'Reverse' | 'Steganography' | 'Web';
 }
 
 interface BackendChallenge {
@@ -35,8 +35,18 @@ interface BackendChallengeDetail {
   attempts: number; // How many times the current user tried
   files: string[]; // Array of file URLs
   connection_info: string | null;
-  hints: any[]; // Define hint structure if needed
+  hints: Hint[];
   tags: string[];
+}
+
+interface Hint {
+  id: number;
+  type: string;
+  cost: number;
+  content: string | null;
+  requirements: string[];
+  // CTFd sometimes returns redeemed info, sometimes we infer it later
+  redeemed?: boolean;
 }
 
 // A self-contained LockIcon component
@@ -46,16 +56,6 @@ const LockIcon: FC = () => (
   </svg>
 );
 
-const islandTitles: Record<string, string> = {
-  Crypto: "Cryptography",
-  Stego: "Steganography",
-  Forensic: "Forensic",
-  Osint: "Ohsint",
-  Reverse: "Reverse",
-  General: "General",
-  Web: "WebExploitation"
-};
-
 const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
   const [domainChallenges, setDomainChallenges] = useState<ChallengeData[] | null>(null);
   const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
@@ -64,9 +64,8 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
   const currentDomain = domainData.find(domain => domain.id === domainId);
   const router= useRouter();
 
-  const islandTitle = islandTitles[domainId] || currentDomain?.name || '';
+  const islandTitle = currentDomain?.name || domainId;
 
-  // --- !!! FIX APPLIED HERE: This effect locks the ENTIRE page from scrolling !!! ---
   // It runs only once when the component mounts.
   useEffect(() => {
     // On mount, lock scroll for the entire page.
@@ -104,7 +103,7 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
         console.log("Backend Challenges Received:", backendChallenges);
 
         // Get the correct category name (e.g., 'Crypto' -> 'Cryptography') for local lookup
-        const localCategoryName = islandTitles[domainId];
+        const localCategoryName = domainId;
         const localChallenges: { id: string; title: string }[] = localData[localCategoryName] || [];
 
         if (localChallenges.length === 0) {
@@ -194,15 +193,21 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
 
         // Merge the basic info with the detailed info
         const fullChallengeData: ChallengeData = {
-            ...basicChallengeInfo,
-            questionContent: details.description,
-            questionType: 'text',
-            maxTries: details.max_attempts,
-            attempts: details.attempts,
-            files: details.files || [],
-            connection_info: details.connection_info || null,
-            hints: details.hints || [],
+          ...basicChallengeInfo,
+          questionContent: details.description,
+          questionType: 'text',
+          maxTries: details.max_attempts,
+          attempts: details.attempts,
+          files: details.files || [],
+          connection_info: details.connection_info || null,
+          hints: (details.hints || []).map((h) => ({
+            id: h.id,
+            cost: h.cost,
+            content: h.content,
+            redeemed: Boolean(h.redeemed ?? (h.content && h.content !== ''))
+          })),
         };
+
 
         console.log("2. HINTS IN fullChallengeData:", fullChallengeData.hints);
 
@@ -238,7 +243,8 @@ const DomainPageComponent: FC<DomainPageComponentProps> = ({ domainId }) => {
   };
 
   if (!currentDomain) {
-    return <div className="flex items-center justify-center h-screen bg-slate-900 text-red-500">Error: Configuration for domain "{domainId}" not found.</div>;
+    return <div className="flex items-center justify-center h-screen bg-slate-900 text-red-500">Error: Configuration for domain &quot;{domainId}&quot; not found.
+</div>;
   }
 
   return (

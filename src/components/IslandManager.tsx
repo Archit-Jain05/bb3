@@ -16,7 +16,7 @@ const islandData = [
     text: { position: new THREE.Vector3(500, 200, -3000), size: { width: 450, height: 70 } }
   },
   { 
-    id: 'Web Exploitation', 
+    id: 'Web', 
     modelPath: '/models/islands/island2.glb',
     position: new THREE.Vector3(2800, 40, -2000), 
     scale: 30,
@@ -24,7 +24,7 @@ const islandData = [
     text: { position: new THREE.Vector3(2800, 275, -2000), size: { width: 400, height: 70 } }
   },
   { 
-    id: 'Ohsint', 
+    id: 'Osint', 
     modelPath: '/models/islands/island3.glb',
     position: new THREE.Vector3(3800, 0.5, 1100), 
     scale: 10,

@@ -105,6 +105,17 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     currentMount.appendChild(renderer.domElement);
 
+    const orbitControls = new OrbitControls(camera, renderer.domElement);
+    orbitControls.enableRotate = false;
+    orbitControls.enableZoom = false;
+    orbitControls.enablePan = false;
+    orbitControls.enableDamping = false;
+    orbitControls.enabled = false;
+    
+    // --- 3. SET THE CAMERA'S STARTING TARGET ---
+    orbitControls.target.copy(initialLookAtPos); 
+    orbitControls.update(); 
+
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
     const directionalLight = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -116,7 +127,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     sky.scale.setScalar(10000);
     scene.add(sky);
     
-    const waterGeometry = new THREE.PlaneGeometry(10000, 10000);
+    const waterGeometry = new THREE.PlaneGeometry(15000, 15000);
     const water = new Water(waterGeometry, {
         textureWidth: 512,
         textureHeight: 512,
@@ -132,25 +143,14 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
     water.rotation.x = -Math.PI / 2;
     water.receiveShadow = true; 
     scene.add(water);
-
-    const orbitControls = new OrbitControls(camera, renderer.domElement);
-    orbitControls.enableRotate = false;
-    orbitControls.enableZoom = false;
-    orbitControls.enablePan = false;
-    orbitControls.enableDamping = false;
-    orbitControls.enabled = false;
-    
-    // --- 3. SET THE CAMERA'S STARTING TARGET ---
-    orbitControls.target.copy(initialLookAtPos); 
-    orbitControls.update(); 
     
     threeObjectsRef.current = { scene, camera, renderer, water, sky, ambientLight, directionalLight, orbitControls };
 
     // --- ADD THIS ---
     // Define the playable area (e.g., 9000x9000 centered at origin)
     const playAreaBounds = new THREE.Box3(
-      new THREE.Vector3(-4500, -Infinity, -4500),
-      new THREE.Vector3(4500, Infinity, 4500)
+      new THREE.Vector3(-7000, -Infinity, -7000),
+      new THREE.Vector3(7000, Infinity, 7000)
     );
 
     const clock = new THREE.Clock();
@@ -168,7 +168,7 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
         return;
       }
 
-      let deltaTime = clock.getDelta();
+      const deltaTime = clock.getDelta();
       
       const three = threeObjectsRef.current;
       const ship = shipModelRef.current;
@@ -278,6 +278,16 @@ const Ocean = ({ onLoaded }: { onLoaded: () => void }) => {
 
         scene.add(model);
         shipModelRef.current = model;
+
+        controls.current = { forward: false, backward: false, left: false, right: false };
+
+        if (threeObjectsRef.current) {
+          // Ensure the camera target is precisely set to the ship's initial look-at position
+          // This is crucial after remounting.
+          const lookAtPos = model.position.clone().add(new THREE.Vector3(0, 10, 0));
+          threeObjectsRef.current.orbitControls.target.copy(lookAtPos);
+          threeObjectsRef.current.orbitControls.update();
+        }
       },
       undefined,
       (error) => { console.error("FATAL ERROR: Failed to load ship model!", error); }

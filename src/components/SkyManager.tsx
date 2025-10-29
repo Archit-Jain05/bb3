@@ -24,11 +24,12 @@ const lerp = (start: number, end: number, amt: number) => {
 
 const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, renderer, loadingManager }: SkyManagerProps) => {
 
-  const weatherConfig = {
-    morning: { turbidity: 8, rayleigh: 2, mieCoefficient: 0.005, mieDirectionalG: 0.9, elevation: 8, azimuth: 180, sunColor: 0xffffff, ambientIntensity: 0.5, directionalIntensity: 0.8, exposure: 0.5, textColor: 0x673A2F},
-    sunset: { turbidity: 22, rayleigh: 15, mieCoefficient: 0.01, mieDirectionalG: 0.7, elevation: 1.5, azimuth: 180, sunColor: 0xff0000 , ambientIntensity: 0.3, directionalIntensity: 0.6, exposure: 0.4, textColor: 0xffffff},
-    night: { turbidity: 4, rayleigh: 3, mieCoefficient: 0, mieDirectionalG: 0, elevation: -90, azimuth: 180, sunColor: 0x222222, ambientIntensity: 0.25, directionalIntensity: 0.4, exposure: 0.45, textColor: 0xffffff},
-  };
+const weatherConfig = useMemo(() => ({
+  morning: { turbidity: 8, rayleigh: 2, mieCoefficient: 0.005, mieDirectionalG: 0.9, elevation: 8, azimuth: 180, sunColor: 0xffffff, ambientIntensity: 0.5, directionalIntensity: 0.8, exposure: 0.5, textColor: 0x673A2F },
+  sunset: { turbidity: 22, rayleigh: 15, mieCoefficient: 0.01, mieDirectionalG: 0.7, elevation: 1.5, azimuth: 180, sunColor: 0xff0000 , ambientIntensity: 0.3, directionalIntensity: 0.6, exposure: 0.4, textColor: 0xffffff },
+  night: { turbidity: 4, rayleigh: 3, mieCoefficient: 0, mieDirectionalG: 0, elevation: -90, azimuth: 180, sunColor: 0x222222, ambientIntensity: 0.25, directionalIntensity: 0.4, exposure: 0.45, textColor: 0xffffff },
+}), []);
+
 
   // State and refs for managing transitions of sky
   const [sourceState, setSourceState] = useState<WeatherState | null>(null);
@@ -229,7 +230,7 @@ const SkyManager = ({ scene, water, ambientLight, directionalLight, sky, rendere
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [sourceState, targetState, water, ambientLight, directionalLight, renderer, scene]); 
+  }, [sourceState, targetState, water, ambientLight, directionalLight, renderer, scene, sky, weatherConfig]); 
 
   // Effect for checking the time and triggering state changes
   useEffect(() => {

@@ -145,12 +145,12 @@ export function DomainWiseLeaderBoard() {
         <>
             {!click && (
             <div
-                className="fixed top-2 right-5 z-[10] cursor-pointer w-[340px]"
+                className="fixed top-2 right-5 z-[10] cursor-pointer w-[340px] select-none"
                 onClick={() => setClick(!click)}
                 style={{ fontFamily: "'Pirata One','IM Fell English SC'" }}
             >
                 <div className="bg-[url('/team1.svg')] bg-cover bg-center rounded-lg transform transition-transform duration-200 hover:scale-105">
-                    <p className="text-white font-bold text-3xl text-center py-4 uppercase tracking-widest">{TeamName}</p>
+                    <p className="text-white font-bold text-2xl text-center py-4 uppercase tracking-widest">{TeamName}</p>
                 </div>
 
                 <div className="mt-4 relative w-full h-6">

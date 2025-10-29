@@ -1,27 +1,23 @@
-const cache = new Map<string, { data: any, timestamp: number }>();
+// Use a generic typed cache store
+const cache = new Map<string, { data: unknown; timestamp: number }>();
 
 /**
  * Gets data from the cache for a specific key if it's not stale.
  * @param key The unique identifier for the cached item.
- * @param ttl The Time-To-Live in milliseconds (e.g., 600000 for 10 minutes).
- * @returns The cached data or null if the data is not in the cache or is stale.
+ * @param ttl The Time-To-Live in milliseconds.
+ * @returns The cached data typed as T, or null.
  */
-export function getCache(key: string, ttl: number): any | null {
-    const entry = cache.get(key);
-    if (!entry) {
-        // console.log(`CACHE MISS: Key "${key}" not found.`);
-        return null; // Not in cache
-    }
+export function getCache<T>(key: string, ttl: number): T | null {
+  const entry = cache.get(key);
+  if (!entry) return null;
 
-    const isStale = Date.now() - entry.timestamp > ttl;
-    if (isStale) {
-        console.log(`CACHE STALE: Key "${key}" has expired.`);
-        cache.delete(key); // Remove stale entry
-        return null;
-    }
+  const isStale = Date.now() - entry.timestamp > ttl;
+  if (isStale) {
+    cache.delete(key);
+    return null;
+  }
 
-    // console.log(`CACHE HIT: Key "${key}" served from cache.`);
-    return entry.data;
+  return entry.data as T;
 }
 
 /**
@@ -29,15 +25,11 @@ export function getCache(key: string, ttl: number): any | null {
  * @param key The unique identifier for the item.
  * @param data The data to be cached.
  */
-export function setCache(key: string, data: any) {
-    // console.log(`CACHE SET: Key "${key}" is being cached.`);
-    cache.set(key, { data, timestamp: Date.now() });
+export function setCache<T>(key: string, data: T): void {
+  cache.set(key, { data, timestamp: Date.now() });
 }
 
-/**
- * Clears the entire cache. This is useful for forcing a full data refresh.
- */
-export function clearAllCache() {
-    cache.clear();
-    // console.log("CACHE CLEAR: The entire API cache has been cleared.");
+/** Clears the entire cache. */
+export function clearAllCache(): void {
+  cache.clear();
 }

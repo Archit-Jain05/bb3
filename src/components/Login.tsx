@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import PirateLoader from "@/components/loader";
 import { useAuth } from "@/lib/auth-context"; 
-import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 interface PirateLoginProps {
   useLoader?: boolean; 
@@ -16,7 +16,6 @@ export default function PirateLogin({ useLoader = false }: PirateLoginProps) {
   const parrotRef = useRef<HTMLDivElement>(null);
 
   const { login } = useAuth();
-  const router = useRouter();
 
   const [crewName, setCrewName] = useState("");
   const [codeOfSea, setCodeOfSea] = useState("");
@@ -90,7 +89,14 @@ export default function PirateLogin({ useLoader = false }: PirateLoginProps) {
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
 
         <div ref={parrotRef} className="absolute top-16 left-8 animate-parrot">
-          <img src="/assets/parrot.png" alt="Parrot" className="h-40 w-40 opacity-90 drop-shadow-lg" />
+          <Image
+            src="/assets/parrot.png"
+            alt="Parrot"
+            width={160}
+            height={160}
+            className="opacity-90 drop-shadow-lg"
+            priority
+          />
         </div>
 
         <div className="relative z-10 w-full max-w-2xl text-center font-serif">
@@ -113,7 +119,7 @@ export default function PirateLogin({ useLoader = false }: PirateLoginProps) {
 
             <div className="mb-6 text-left">
               <label className="block text-sm font-bold text-amber-100 mb-3 uppercase tracking-wider">
-                Pirate's Name
+                Pirate&apos;s Name
               </label>
               <input
                 id="crewName"
@@ -127,7 +133,7 @@ export default function PirateLogin({ useLoader = false }: PirateLoginProps) {
 
             <div className="mb-8 text-left">
               <label className="block text-sm font-bold text-amber-100 mb-3 uppercase tracking-wider">
-                Pirate's Secret
+                Pirate&apos;s Secret
               </label>
               <input
                 id="codeOfSea"

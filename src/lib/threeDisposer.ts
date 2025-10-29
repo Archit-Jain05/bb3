@@ -5,14 +5,14 @@ export function disposeSceneObjects(object: THREE.Object3D | null) {
 
   object.traverse((child) => {
     if ((child as THREE.Mesh).isMesh) {
-      (child as THREE.Mesh).geometry?.dispose();
-    }
+      const mesh = child as THREE.Mesh;
 
-    if ((child as THREE.Mesh).material) {
-      const material = (child as THREE.Mesh).material;
+      mesh.geometry?.dispose();
+
+      const material = mesh.material;
       if (Array.isArray(material)) {
         material.forEach(disposeMaterial);
-      } else {
+      } else if (material) {
         disposeMaterial(material);
       }
     }
@@ -22,9 +22,12 @@ export function disposeSceneObjects(object: THREE.Object3D | null) {
 function disposeMaterial(material: THREE.Material) {
   material.dispose();
 
-  for (const key of Object.keys(material)) {
-    const value = (material as any)[key];
-    if (value && value.isTexture) {
+  const typedMaterial = material as unknown as Record<string, unknown>;
+
+  for (const key in typedMaterial) {
+    const value = typedMaterial[key];
+
+    if (value && typeof value === 'object' && 'isTexture' in value) {
       (value as THREE.Texture).dispose();
     }
   }

@@ -2,211 +2,187 @@
   "Cryptography": [
     {
       "id": "crypto-1",
-      "title": "Crypto Question 1"
+      "title": "Emoji Madness"
     },
     {
       "id": "crypto-2",
-      "title": "Binary Code"
+      "title": "Savoury"
     },
     {
       "id": "crypto-3",
-      "title": "Pigpen Cipher"
+      "title": "Shameless Shamir"
     },
     {
       "id": "crypto-4",
-      "title": "A1Z26"
+      "title": "Our Essay"
     },
     {
       "id": "crypto-5",
-      "title": "Vigenère's Key"
+      "title": "The Lost Cipher of Isla de Muerta"
     },
     {
       "id": "crypto-6",
-      "title": "Base64 Encoding"
+      "title": "Small Curve, Small d***"
     }
   ],
-  "Stegnography": [
+  "Steganography": [
     {
       "id": "stego-1",
-      "title": "Hidden in Plain Sight"
+      "title": "TheAlienReply"
     },
     {
       "id": "stego-2",
-      "title": "Audio Signal"
+      "title": "Media Mystery"
     },
     {
       "id": "stego-3",
-      "title": "Least Significant Bit"
+      "title": "Imposter daVinci"
     },
     {
       "id": "stego-4",
-      "title": "Metadata Clue"
+      "title": "Snail Secret"
     },
     {
       "id": "stego-5",
-      "title": "Text Hiding"
-    },
-    {
-      "id": "stego-6",
-      "title": "Video Frame"
+      "title": "Wanted"
     }
   ],
-  "WebExploitation": [
+  "Web": [
     {
       "id": "web-1",
-      "title": "Web Challenge 1"
+      "title": "WeParse"
     },
     {
       "id": "web-2",
-      "title": "Source Code Secret"
+      "title": "Webalyzer Pro"
     },
     {
       "id": "web-3",
-      "title": "Robot Invasion"
+      "title": "CCSP"
     },
     {
       "id": "web-4",
-      "title": "Local Storage Loot"
+      "title": "the-ITR"
     },
     {
       "id": "web-5",
-      "title": "Header Hunt"
+      "title": "TheBlockPearl"
     }
   ],
-  "Ohsint": [
+  "Osint": [
     {
       "id": "osint-1",
-      "title": "Ohsint Challenge 1"
+      "title": "The_Headline"
     },
     {
       "id": "osint-2",
-      "title": "Test Challenge 4"
+      "title": "ImLost"
     },
     {
       "id": "osint-3",
-      "title": "Wayback Machine"
+      "title": "ClumsyCon"
     },
     {
       "id": "osint-4",
-      "title": "EXIF Data"
+      "title": "KanYouFindMi?"
     },
     {
       "id": "osint-5",
-      "title": "Domain Digger"
+      "title": "StoneKeeper"
     },
     {
       "id": "osint-6",
-      "title": "Code Repository"
+      "title": "WhereAreWe"
     }
   ],
   "Reverse": [
     {
       "id": "reverse-1",
-      "title": "Reverse Challenge 1"
+      "title": "Deez Nuts"
     },
     {
       "id": "reverse-2",
-      "title": "String Theory"
+      "title": "TrexRunner"
     },
     {
       "id": "reverse-3",
-      "title": "Password Check"
+      "title": "Amoozon Activation Codes"
     },
     {
       "id": "reverse-4",
-      "title": "Decompile Me"
+      "title": "SuperPatchBro's"
     },
     {
       "id": "reverse-5",
-      "title": "Packed Logic"
+      "title": "Glitchy Endgame"
+    },
+    {
+      "id": "reverse-6",
+      "title": "Bootstrap Bill’s Lock"
     }
   ],
   "Forensic": [
     {
       "id": "forensic-1",
-      "title": "Forensic Question 1"
+      "title": "Lan Party Panic"
     },
     {
       "id": "forensic-2",
-      "title": "Network Traffic"
+      "title": "The Archive Leak"
     },
     {
       "id": "forensic-3",
-      "title": "Memory Dump"
+      "title": "Ghosts in the Profiles"
     },
     {
       "id": "forensic-4",
-      "title": "Registry Keys"
-    },
-    {
-      "id": "forensic-5",
-      "title": "Log Analysis"
-    },
-    {
-      "id": "forensic-6",
-      "title": "File Signature"
+      "title": "DiskFall"
     }
   ],
   "General": [
     {
       "id": "general-1",
-      "title": "General Question 1"
+      "title": "SecretKeeper"
     },
     {
       "id": "general-2",
-      "title": "Test Challenge 9"
+      "title": "Hidden Broker"
     },
     {
       "id": "general-3",
-      "title": "Trivia Time 3"
+      "title": "Giggity Giggity"
     },
     {
       "id": "general-4",
-      "title": "Trivia Time 4"
+      "title": "Binary Mayhem"
     },
     {
       "id": "general-5",
-      "title": "Trivia Time 5"
+      "title": "Ecclesia Abyssi"
     },
     {
       "id": "general-6",
-      "title": "Trivia Time 6"
+      "title": "Nondeterministic Entrapment"
     },
     {
       "id": "general-7",
-      "title": "Trivia Time 7"
+      "title": "Pirates Poetry"
     },
     {
       "id": "general-8",
-      "title": "Trivia Time 8"
+      "title": "KeySmith"
     },
     {
       "id": "general-9",
-      "title": "Trivia Time 9"
+      "title": "PirateBank"
     },
     {
       "id": "general-10",
-      "title": "Trivia Time 10"
+      "title": "The Kraken’s Vault"
     },
     {
       "id": "general-11",
-      "title": "Trivia Time 11"
-    },
-    {
-      "id": "general-12",
-      "title": "Trivia Time 12"
-    },
-    {
-      "id": "general-13",
-      "title": "Trivia Time 13"
-    },
-    {
-      "id": "general-14",
-      "title": "Trivia Time 14"
-    },
-    {
-      "id": "general-15",
-      "title": "Trivia Time 15"
+      "title": "Deadman’s Delegate"
     }
   ]
 }

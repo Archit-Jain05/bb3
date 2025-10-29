@@ -3,8 +3,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Pirata_One } from 'next/font/google';
-// Make sure to import useLoading from your context path
-// import { useLoading } from '@/app/contexts/LoadingContext';
+import { useLoading } from '@/app/contexts/LoadingContext';
 
 // --- Font Setup ---
 const pirata = Pirata_One({
@@ -23,9 +22,9 @@ interface MapPoint {
 
 const mapPoints: MapPoint[] = [
   { id: 1, title: 'Cryptography ', icon: '/map-assets/kraken.svg', position: { top: '65%', left: '55%' }, targetPage: '/Cryptography' },
-  { id: 2, title: 'Steganography', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/Stegnography' },
-  { id: 3, title: 'Web Exploitation', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/WebExploitation' },
-  { id: 4, title: 'OHSINT', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/Ohsint' },
+  { id: 2, title: 'Steganography', icon: '/map-assets/shipwreck.svg', position: { top: '35%', left: '80%' }, targetPage: '/Steganography' },
+  { id: 3, title: 'Web Exploitation', icon: '/map-assets/treasure.svg', position: { top: '70%', left: '12%' }, targetPage: '/Web' },
+  { id: 4, title: 'OSINT', icon: '/map-assets/mermaid.svg', position: { top: '35%', left: '45%' }, targetPage: '/Osint' },
   { id: 5, title: 'Reverse Engineering', icon: '/map-assets/volcano.svg', position: { top: '35%', left: '14%' }, targetPage: '/Reverse' },
   { id: 6, title: 'Digital Forensics', icon: '/map-assets/fort.svg', position: { top: '10%', left: '30%' }, targetPage: '/Forensic' },
   { id: 7, title: 'General', icon: '/map-assets/skull.svg', position: { top: '14%', left: '55%' }, targetPage: '/General' },
@@ -40,12 +39,14 @@ interface InteractiveMapProps {
 const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
   const router = useRouter();
   // Uncomment this when your context is ready
-  // const { setLoading } = useLoading();
+  const { setLoading } = useLoading();
 
-  const handlePointClick = (pageUrl: string) => {
-    // setLoading(true); // Uncomment this
+ const handlePointClick = (pageUrl: string) => {
+  setLoading(true);
+  setTimeout(() => {
     router.push(pageUrl);
-  };
+  }, 50);
+};
 
   if (!isVisible) {
     return null;
@@ -123,13 +124,21 @@ const InteractiveMap = ({ isVisible, onClose }: InteractiveMapProps) => {
 // --- NavIcon Component (Default Export) ---
 const NavIcon = () => {
   const [isMapVisible, setMapVisible] = useState(false);
+  const { setLoading } = useLoading();
 
   return (
     <>
       {/* 1. Give the parent div the size */}
       <div
         className="fixed bottom-[-20px] right-0 z-[9] h-[200px] w-[200px] cursor-pointer transition-transform duration-300 ease-in-out hover:scale-110"
-        onClick={() => setMapVisible(true)}
+        onClick={() => {
+          setLoading(true);
+          setTimeout(() => {
+            setMapVisible(true);
+            setLoading(false);
+          }, 200);
+        }}
+
       >
         {/* 2. Use 'fill' on the Image and remove width/height */}
         <Image

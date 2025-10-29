@@ -1,5 +1,11 @@
-import DomainPageComponent from '@/pages/DomainPageComponent';
+"use client";
+import { Suspense } from "react";
+import DomainPageComponent from "@/pages/DomainPageComponent";
 
 export default function Page() {
-  return <DomainPageComponent domainId="Reverse" />;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <DomainPageComponent domainId="Reverse" />
+    </Suspense>
+  );
 }

@@ -8,9 +8,9 @@ import Hint from '@/components/Hint'
 export interface HintData {
   id: number;
   cost: number;
-  content?: string; // <-- Make optional
-  title?: string;   // <-- Add optional
-  redeemed: boolean; // You can keep this if your API sends it
+   content: string | null;
+  title?: string;
+  redeemed?: boolean; 
 }
 
 export interface ChallengeData {
@@ -57,11 +57,9 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error' | 'info', text: string } | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const hasFile = challenge.files && challenge.files.length > 0;
+  const hasFile = challenge.files?.length > 0;
   const hasConnectionInfo = !!challenge.connection_info;
-  const attachmentUrl = challenge.files?.length
-  ? `/api/ctf/file?path=${encodeURIComponent(challenge.files[0])}`
-  : challenge.connection_info;
+
   const showAttachmentButton = hasFile || hasConnectionInfo;
 
   useEffect(() => {
@@ -104,10 +102,8 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
           setFeedbackMessage({ type: 'error', text: result.data?.message || 'Incorrect Flag!' });
         }
 
-      } catch (error) {
+      } catch {
         setFeedbackMessage({ type: 'error', text: 'Error submitting flag. Please try again.' });
-      } finally {
-        // Hide loading state here
       }
     }
   };
@@ -264,31 +260,27 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
             <div className="flex flex-col sm:flex-row gap-4">
               {showAttachmentButton && (
               <button
-                onClick={async () => {
-                  try {
+                onClick={() => {
+                  const hasFile = challenge.files?.length > 0;
+                  const hasConnectionInfo = !!challenge.connection_info;
+
+                  if (hasConnectionInfo && !hasFile) {
+                    window.open(challenge.connection_info!, "_blank");
+                    return;
+                  }
+
+                  if (hasFile) {
                     setIsDownloading(true);
-
-                    const res = await fetch(attachmentUrl!);
-                    const blob = await res.blob();
-                    const url = window.URL.createObjectURL(blob);
-
-                    const a = document.createElement('a');
-                    a.href = url;
-
-                    // For files -> force download
-                    if (hasFile) a.download = "challenge_file";
-
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                  } finally {
-                    setTimeout(() => setIsDownloading(false), 800); // Smooth UI reset
+                    window.location.href = `/api/ctf/file?path=${encodeURIComponent(challenge.files[0])}`;
+                    setTimeout(() => setIsDownloading(false), 800);
                   }
                 }}
                 disabled={isDownloading}
-                className="flex-1 flex items-center justify-center bg-[#EBE2D3] hover:bg-[#DCD0BB] border-2 border-[#C8BBA5] text-[#5C4033] font-im-fell font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 shadow-sm disabled:opacity-50 disabled:cursor-wait"
+                className="flex-1 flex items-center justify-center bg-[#EBE2D3] hover:bg-[#DCD0BB] border-2 border-[#C8BBA5] text-[#5C4033] font-im-fell font-bold py-3 px-6 rounded-md transition-all"
               >
                 <AnchorIcon /> {isDownloading ? "Downloading..." : "Attach Map"}
               </button>
+
 
               )}
               <button 

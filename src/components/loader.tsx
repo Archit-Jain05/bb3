@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
+import Image from "next/image"
 
 interface PirateLoaderProps {
   onLoadComplete?: () => void
@@ -56,7 +57,14 @@ export default function PirateLoader({ onLoadComplete, duration = 3 }: PirateLoa
         {/* Sailing ship */}
         <div className="relative w-full h-40 flex items-center justify-center">
           <div ref={shipRef} className="flex items-center justify-center drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]">
-            <img src="/assets/moving_ship.png" alt="Sailing Ship" className="h-48 w-auto object-contain" />
+            <Image
+              src="/assets/moving_ship.png"
+              alt="Sailing Ship"
+              width={300}
+              height={300}
+              priority
+              className="object-contain h-48 w-auto"
+            />
           </div>
         </div>
 
