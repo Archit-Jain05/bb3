@@ -278,7 +278,7 @@ const Challenge: FC<ChallengeProps> = ({ challengeData, onClose, onChallengeUpda
                 disabled={isDownloading}
                 className="flex-1 flex items-center justify-center bg-[#EBE2D3] hover:bg-[#DCD0BB] border-2 border-[#C8BBA5] text-[#5C4033] font-im-fell font-bold py-3 px-6 rounded-md transition-all"
               >
-                <AnchorIcon /> {isDownloading ? "Downloading..." : "Attach Map"}
+                <AnchorIcon /> {isDownloading ? "Downloading..." : hasConnectionInfo && !hasFile? "Attached URL" : "Attached Map"}
               </button>
 
 
