@@ -43,7 +43,7 @@ export default function Hint({ hints, solved, onRedeem }: HintProps) {
     <div className="fixed bottom-6 left-6 z-[9999] flex flex-col items-start pointer-events-auto">
       <button onClick={() => setIsOpen(v => !v)} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
         <Image
-          src={(isHovered || isOpen) ? "/assets/bulb-on.png" : "/assets/bulb-off.png"}
+          src={(isHovered || isOpen) ? "/assets/bulb-on.png" : "/assets/bulb-on.png"}
           alt="Hint Icon"
           width={(isHovered || isOpen) ? 150 : 120}
           height={(isHovered || isOpen) ? 150 : 120}
